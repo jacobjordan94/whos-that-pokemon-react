@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-export default function useFetch() {
+export default function useFetch(): [ any, typeof localFetch ] {
 
     const [ response, setResponse ] = useState();
 
-    async function localFetch(url, params) {
+    async function localFetch(url: string, params: any) {
         try {
             const response = await makeRequest(url, params);
-            const json = response.json();
-            setResponse(json);
+            const json = await response.json();
+            setResponse({ error: false, ...json });
         } catch {
+            // @ts-ignore
             setResponse({ error: true });
         }
 
@@ -18,7 +19,7 @@ export default function useFetch() {
     return [ response, localFetch ];
 }
 
-async function makeRequest(url, params) {
+async function makeRequest(url: string, params: any) {
     const _url = new URL(url);
     _url.search = new URLSearchParams(params).toString();
     const response = await fetch(_url);

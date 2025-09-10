@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import useFetch from "./Fetch";
 
 export default function usePokeList() {
-    const [ pokeList, fetchPokeList ] = useFetch('pokeapi.co/api/v2/pokemon/', { limit: -1 });
+    const [ pokeList, fetchPokeList ] = useFetch();
 
     useEffect(() => {
-        fetchPokeList();
+        fetchPokeList('https://pokeapi.co/api/v2/pokemon/', { limit: -1 });
     }, [])
 
     return [ pokeList ];

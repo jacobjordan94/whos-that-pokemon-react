@@ -2,13 +2,17 @@ import './App.css'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import GameLayout from './layouts/GameLayout.js';
 import HomePage from './pages/home/Home.js';
+import usePokeList from './hooks/PokeList.js';
 
 function App() {
-  return (
+
+  const [ pokeList ] = usePokeList();
+
+  return ( pokeList &&
     <BrowserRouter>
       <Routes>
         <Route element={ <GameLayout /> }>
-          <Route index element={ <HomePage /> }></Route>
+          <Route index element={ <HomePage pokeList={pokeList} /> }></Route>
         </Route>
       </Routes>
     </BrowserRouter>

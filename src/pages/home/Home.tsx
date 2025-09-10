@@ -1,7 +1,17 @@
-export default function HomePage({}) {
-    return (
+import { useEffect, useState } from "react";
+
+export default function HomePage({ pokeList }) {
+    const [ pokemon, setPokemon ] = useState();
+
+    useEffect(() => {
+        setPokemon(pokeList.results);
+    }, [pokeList]);
+
+    return ( pokemon &&
         <div className="home-page">
-            test test test
+        {
+            pokemon.map(pokemon => <div>{ pokemon.name }</div>)
+        }
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import PokeCarousel from "@/components/PokeCarousel";
 import { useEffect, useState } from "react";
 
 export default function HomePage({ pokeList }) {
@@ -9,9 +10,7 @@ export default function HomePage({ pokeList }) {
 
     return ( pokemon &&
         <div className="home-page">
-        {
-            pokemon.map(pokemon => <div>{ pokemon.name }</div>)
-        }
+            <PokeCarousel pokemon={pokemon} />
         </div>
     );
 }

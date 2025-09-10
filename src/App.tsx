@@ -1,4 +1,3 @@
-import './App.css'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import GameLayout from './layouts/GameLayout.js';
 import HomePage from './pages/home/Home.js';

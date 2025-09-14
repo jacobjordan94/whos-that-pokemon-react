@@ -4,7 +4,7 @@ export default function useFetch(): [ any, typeof localFetch ] {
 
     const [ response, setResponse ] = useState();
 
-    async function localFetch(url: string, params: any) {
+    async function localFetch(url: string, params = {}) {
         try {
             const response = await makeRequest(url, params);
             const json = await response.json();

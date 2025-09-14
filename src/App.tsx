@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import GameLayout from './layouts/GameLayout.js';
 import HomePage from './pages/home/Home.js';
 import usePokeList from './hooks/PokeList.js';
+import PalettePage from './pages/palette/Palette.js';
 
 function App() {
 
@@ -11,8 +12,9 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={ <GameLayout /> }>
-          <Route index element={ <HomePage pokeList={pokeList} /> }></Route>
+          <Route index element={ <HomePage pokeList={pokeList} /> } />
         </Route>
+        <Route path="palette/:pokemonID" element={ <PalettePage /> } />
       </Routes>
     </BrowserRouter>
   )

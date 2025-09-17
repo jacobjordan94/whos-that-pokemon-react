@@ -1,6 +1,7 @@
 import usePokemon from "@/hooks/Pokemon";
 import { extractColors, rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
@@ -9,10 +10,10 @@ export default function PalettePage() {
     const [ pokemon, fetchPokemon ] = usePokemon();
     const [ pokemonImage, setPokemonImage ] = useState<string>();
     const [ palette, setPalette ] = useState<number[][]>();
-    const [ currentView, setCurrentView ] = useState('rgb')
+    const [ currentView, setCurrentView ] = useState('rgb');
 
     useEffect(() => {
-        fetchPokemon(pokemonID)
+        fetchPokemon(pokemonID);
     }, [ pokemonID ]);
 
     useEffect(() => {
@@ -34,6 +35,9 @@ export default function PalettePage() {
             <AspectRatio ratio={ 1 }>
                 <img src={ pokemonImage } className="w-full h-full object-cover " alt="" />
             </AspectRatio>
+            <div className="controls">
+                <ViewSelect currentView={currentView} onValueChange={setCurrentView} />
+            </div>
             <div className="colors-container grid grid-cols-2 md:grid-cols-3">
                 <Colors view={currentView} />
             </div>
@@ -57,7 +61,6 @@ function PaletteColor({ ...props }) {
 }
 
 function PaletteColors({ rgb: [ r, g, b ], view = 'rgb' }: {rgb: number[], view: 'rgb' | 'rgba' | 'hex' }) {
-    console.log(r, g, b);
     return (
         <div data-view={view} className="palette-colors group text-center *:hidden">
             <div className="color rgb group-data-[view=rgb]:block" >
@@ -70,5 +73,22 @@ function PaletteColors({ rgb: [ r, g, b ], view = 'rgb' }: {rgb: number[], view:
                 { rgbToHex(r, g, b).toUpperCase() }
             </div>
         </div>
+    );
+}
+
+function ViewSelect({...props}) {
+    return (
+        <Select onValueChange={props.onValueChange} value={ props.currentView }>
+            <SelectTrigger>
+                <SelectValue className="w-[180px]">{ props.currentView }</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+                <SelectGroup>
+                    <SelectItem value="rgb">rgb</SelectItem>
+                    <SelectItem value="rgba">rgba</SelectItem>
+                    <SelectItem value="hex">hex</SelectItem>
+                </SelectGroup>
+            </SelectContent>
+        </Select>
     );
 }

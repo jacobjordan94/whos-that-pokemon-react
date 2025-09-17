@@ -33,7 +33,7 @@ export default function PalettePage() {
     return (
         <div className="palette-page max-w-xl m-[0_auto]">
             <AspectRatio ratio={ 1 }>
-                <img src={ pokemonImage } className="w-full h-full object-cover [image-rendering:pixelated] " alt="" />
+                <img src={ pokemonImage } className="w-full h-full object-cover image-rendering-pixelated " alt="" />
             </AspectRatio>
             <div className="controls">
                 <ViewSelect currentView={currentView} onValueChange={setCurrentView} />

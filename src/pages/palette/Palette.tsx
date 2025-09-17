@@ -35,7 +35,7 @@ export default function PalettePage() {
             <AspectRatio ratio={ 1 }>
                 <img src={ pokemonImage } className="w-full h-full object-cover image-rendering-pixelated " alt="" />
             </AspectRatio>
-            <div className="controls">
+            <div className="controls py-6">
                 <ViewSelect currentView={currentView} onValueChange={setCurrentView} />
             </div>
             <div className="colors-container grid grid-cols-2 md:grid-cols-3">
@@ -47,22 +47,18 @@ export default function PalettePage() {
 
 function PaletteColor({ ...props }) {
     return (
-        <div className="palette-color">
-            <div className="color-container px-4">
-                <AspectRatio className="" ratio={ 1 }>
-                    <div className="color w-full h-full rounded-xl " 
-                        style={{ backgroundColor: `rgb(${props.color[0]},${props.color[1]},${props.color[2]})` }} 
-                    />
-                </AspectRatio>
+        <div className="palette-color px-4">
+            <div className="group color-container cursor-pointer transition-[scale_translate] rounded-md overflow-hidden shadow-black hover:scale-110 hover:shadow-md hover:-translate-y-8">
+                <AspectRatio className="transition-[border-radius] rounded-b-md group-hover:rounded-b-none" ratio={ 1 } style={{ backgroundColor: `rgb(${props.color[0]},${props.color[1]},${props.color[2]})` }} />
+                <PaletteColors rgb={props.color} view={props.view} />
             </div>
-            <PaletteColors rgb={props.color} view={props.view} />
         </div>
     );
 }
 
 function PaletteColors({ rgb: [ r, g, b ], view = 'rgb' }: {rgb: number[], view: 'rgb' | 'rgba' | 'hex' }) {
     return (
-        <div data-view={view} className="palette-colors group text-center *:hidden">
+        <div data-view={view} className="palette-colors group text-center *:hidden text-xs py-2 px-0.5">
             <div className="color rgb group-data-[view=rgb]:block" >
                 { `rgb(${r}, ${g}, ${b})` }
             </div>
@@ -80,7 +76,7 @@ function ViewSelect({...props}) {
     return (
         <Select onValueChange={props.onValueChange} value={ props.currentView }>
             <SelectTrigger>
-                <SelectValue className="w-[180px]">{ props.currentView }</SelectValue>
+                <SelectValue className="w-full">{ props.currentView }</SelectValue>
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>

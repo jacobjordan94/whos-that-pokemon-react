@@ -4,6 +4,7 @@ import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import Palette from './Palette.components';
+import Image from "@/components/Image";
 
 export default function PalettePage() {
     const { pokemonID } = useParams();
@@ -28,7 +29,7 @@ export default function PalettePage() {
     return ( !loading &&
         <div className="palette-page max-w-xl m-[0_auto]">
             <AspectRatio ratio={ 1 }>
-                <img src={ pokemonImage } className="w-full h-full object-cover image-rendering-pixelated " alt="" />
+                <Image src={ pokemonImage } className="w-full h-full object-cover image-rendering-pixelated " alt="pokemon-palette-image" />
             </AspectRatio>
             <div className="controls py-6">
                 <Palette.ViewSelect currentView={currentView} onValueChange={setCurrentView} />

@@ -1,5 +1,6 @@
+import useColorPalette from "@/hooks/ColorPalette";
 import usePokemon from "@/hooks/Pokemon";
-import { extractColors, rgbToHex } from "@/lib/utils";
+import { rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
 import { useEffect, useState } from "react";
@@ -9,7 +10,7 @@ export default function PalettePage() {
     const { pokemonID } = useParams();
     const [ pokemon, fetchPokemon ] = usePokemon();
     const [ pokemonImage, setPokemonImage ] = useState<string>();
-    const [ palette, setPalette ] = useState<number[][]>();
+    const [ colorPalette ] = useColorPalette(pokemonImage);
     const [ currentView, setCurrentView ] = useState('rgb');
 
     useEffect(() => {
@@ -22,12 +23,7 @@ export default function PalettePage() {
         setPokemonImage(image);
     }, [ pokemon ]);
 
-    useEffect(() => {
-        if(!pokemonImage) return;
-        extractColors(pokemonImage).then(p => setPalette(p));
-    }, [ pokemonImage ])
-
-    const Colors = ({ ...props }) => Array.from([...(palette || [])])
+    const Colors = ({ ...props }) => (colorPalette && !colorPalette?.error) && Array.from([...(colorPalette.colors || [])])
         .map((color, i) => <PaletteColor key={i} view={props.view} color={color} />)
 
     return (

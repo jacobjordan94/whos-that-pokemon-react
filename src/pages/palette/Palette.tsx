@@ -21,7 +21,7 @@ export default function PalettePage({ pokeList }: { pokeList: any }) {
                 <Palette.ImageCarousel
                     onChange={image => setCurrentImage(image)}
                 />
-                <div className="controls flex justify-between">
+                <div className="controls flex justify-between md:mb-12">
                     <Palette.NavButton direction="prev" />
                     <Palette.ViewSelect
                         currentView={currentView}

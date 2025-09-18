@@ -3,7 +3,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useEffect, useState } from "react";
 
 function Color({ ...props }) {
     return (
@@ -75,8 +75,8 @@ export function ImageCarousel({ images, onChange }: ImageCarouselProps) {
     if (!api) return;
 
     const handleSelect = () => {
-      const index = api.selectedScrollSnap();
-      onChange(images[index]);
+        const index = api.selectedScrollSnap();
+        onChange(images[index]);
     };
 
     api.on("select", handleSelect);
@@ -85,25 +85,25 @@ export function ImageCarousel({ images, onChange }: ImageCarouselProps) {
     handleSelect();
 
     return () => {
-      api.off("select", handleSelect);
+        api.off("select", handleSelect);
     };
   }, [api, images, onChange]);
 
   return (
     <Carousel opts={{ loop: true }} setApi={setApi}>
-      <CarouselContent>
+        <CarouselContent>
         {images.map((image, index) => (
-          <CarouselItem key={index}>
-            <Image
-              src={image}
-              alt=""
-              className="w-full h-full image-rendering-pixelated"
-            />
-          </CarouselItem>
+            <CarouselItem key={index}>
+                <Image
+                src={image}
+                alt=""
+                className="w-full h-full image-rendering-pixelated"
+                />
+            </CarouselItem>
         ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
     </Carousel>
   );
 }

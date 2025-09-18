@@ -1,9 +1,14 @@
 import AppImage from "@/components/Image";
+import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useNavigate } from 'react-router';
+
+type PaletteContext = { pokemon: any, currentImage: string, loadingColors: boolean, currentColors: number[][], hasError: boolean, pokeList: any };
+const Context = createContext<Partial<PaletteContext>>({});
 
 function Color({ ...props }) {
     return (
@@ -108,7 +113,43 @@ export function ImageCarousel({ images, onChange }: ImageCarouselProps) {
   );
 }
 
+type NavButtonProps = { direction: 'prev' | 'next'};
+function NavButton({ direction }: NavButtonProps) {
+    const { pokeList, pokemon } = useContext(Context);
+    const [link, setLink] = useState<string | undefined>();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!(direction && pokemon?.id > -1 && pokeList)) return;
+        const d = direction === 'prev' ? -2 : 0;
+        const newIndex = pokemon.id + d;
+
+        if (newIndex >= 0 && newIndex < pokeList.count) {
+            setLink(pokeList.results[newIndex].name);
+        } else {
+            setLink(undefined);
+        }
+    }, [direction, pokemon, pokeList]);
+
+    const handleClick = () => {
+        if (link) navigate(`../${link}`, { relative: 'path' });
+    };
+
+    if (!link) return null;
+    return (
+        <Button 
+            onClick={handleClick} variant="link" 
+            disabled={!link} className="nav-button"
+                aria-label={direction === 'prev' ? 'Go to previous Pokémon' : 'Go to next Pokémon'}
+        >
+            {direction === 'prev' ? `← ${link}` : `${link} →`}
+        </Button>
+    );
+}
+
+
 export default { 
-    Color, Colors, ColorValues, 
-    ViewSelect, Image, ImageCarousel 
+    Color, Colors, ColorValues, NavButton,
+    ViewSelect, Image, ImageCarousel,
+    Context
 };

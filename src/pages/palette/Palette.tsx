@@ -1,6 +1,6 @@
 import useColorPalette from "@/hooks/ColorPalette";
 import usePokemon from "@/hooks/Pokemon";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import Palette from './Palette.components';
 

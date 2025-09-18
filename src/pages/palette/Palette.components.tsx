@@ -4,7 +4,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from 'react-router';
 
 type PaletteContext = { pokemon: any, currentImage: string, loadingColors: boolean, currentColors: number[][], hasError: boolean, pokeList: any };
@@ -69,48 +69,57 @@ function Image({...props}) {
 }
 
 type ImageCarouselProps = {
-  images: string[];
-  onChange: (value: string) => void;
+    onChange: (value: string) => void;
 };
+function ImageCarousel({ onChange }: ImageCarouselProps) {
+    const [api, setApi] = useState<CarouselApi | null>(null);
+    const { pokemon } = useContext(Context);
 
-export function ImageCarousel({ images, onChange }: ImageCarouselProps) {
-  const [api, setApi] = useState<CarouselApi | null>(null);
+    useEffect(() => {
+        if (!api) return;
 
-  useEffect(() => {
-    if (!api) return;
+        const handleSelect = () => {
+            const index = api.selectedScrollSnap();
+            onChange(images[index]);
+        };
 
-    const handleSelect = () => {
-        const index = api.selectedScrollSnap();
-        onChange(images[index]);
-    };
+        api.on("select", handleSelect);
 
-    api.on("select", handleSelect);
+        // Fire once initially to sync
+        handleSelect();
 
-    // Fire once initially to sync
-    handleSelect();
+        return () => {
+            api.off("select", handleSelect);
+        };
+    }, [api, pokemon, onChange]);
 
-    return () => {
-        api.off("select", handleSelect);
-    };
-  }, [api, images, onChange]);
+    const images = useMemo(() => {
+        if (!pokemon) return [];
+        return [
+            pokemon.sprites.front_default,
+            pokemon.sprites.back_default,
+            pokemon.sprites.versions['generation-i']['red-blue'].front_default,
+            pokemon.sprites.versions['generation-i']['red-blue'].back_default,
+        ].filter(Boolean);
+    }, [pokemon]);
 
-  return (
-    <Carousel opts={{ loop: true }} setApi={setApi}>
-        <CarouselContent>
-        {images.map((image, index) => (
-            <CarouselItem key={index}>
-                <Image
-                src={image}
-                alt=""
-                className="w-full h-full image-rendering-pixelated"
-                />
-            </CarouselItem>
-        ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-    </Carousel>
-  );
+    return (
+        <Carousel opts={{ loop: true }} setApi={setApi}>
+            <CarouselContent>
+                {images.map((image, index) => (
+                    <CarouselItem key={index}>
+                        <Image
+                            src={image}
+                            alt=""
+                            className="w-full h-full image-rendering-pixelated"
+                        />
+                    </CarouselItem>
+                ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+        </Carousel>
+    );
 }
 
 type NavButtonProps = { direction: 'prev' | 'next'};

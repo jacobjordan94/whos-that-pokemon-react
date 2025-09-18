@@ -10,7 +10,7 @@ export default function PalettePage() {
     const { pokemonID } = useParams();
     const [ pokemon, fetchPokemon ] = usePokemon();
     const [ pokemonImage, setPokemonImage ] = useState<string>();
-    const [ colorPalette ] = useColorPalette(pokemonImage);
+    const { error, loading, colors } = useColorPalette(pokemonImage);
     const [ currentView, setCurrentView ] = useState('rgb');
 
     useEffect(() => {
@@ -23,10 +23,10 @@ export default function PalettePage() {
         setPokemonImage(image);
     }, [ pokemon ]);
 
-    const Colors = ({ ...props }) => (colorPalette && !colorPalette?.error) && Array.from([...(colorPalette.colors || [])])
+    const Colors = ({ ...props }) => (colors && !error) && Array.from([...(colors || [])])
         .map((color, i) => <PaletteColor key={i} view={props.view} color={color} />)
 
-    return (
+    return ( !loading &&
         <div className="palette-page max-w-xl m-[0_auto]">
             <AspectRatio ratio={ 1 }>
                 <img src={ pokemonImage } className="w-full h-full object-cover image-rendering-pixelated " alt="" />

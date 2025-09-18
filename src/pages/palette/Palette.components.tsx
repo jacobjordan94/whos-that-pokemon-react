@@ -1,6 +1,9 @@
+import AppImage from "@/components/Image";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 
 function Color({ ...props }) {
     return (
@@ -11,6 +14,12 @@ function Color({ ...props }) {
             </div>
         </div>
     );
+}
+
+function Colors({ ...props }) {
+    if(props.colors) {
+        return props.colors.map((color: string, i: number) => <Color key={i} view={props.view} color={color} />)
+    }
 }
 
 function ColorValues({ rgb: [ r, g, b ], view = 'rgb' }: {rgb: number[], view: 'rgb' | 'rgba' | 'hex' }) {
@@ -46,5 +55,60 @@ function ViewSelect({...props}) {
     );
 }
 
+function Image({...props}) {
+    return (
+        <AspectRatio ratio={1}>
+            <AppImage {...props} loader={<>LOADING!!!</>}/>
+        </AspectRatio>
+    );
+}
 
-export default { Color, ColorValues, ViewSelect };
+type ImageCarouselProps = {
+  images: string[];
+  onChange: (value: string) => void;
+};
+
+export function ImageCarousel({ images, onChange }: ImageCarouselProps) {
+  const [api, setApi] = useState<CarouselApi | null>(null);
+
+  useEffect(() => {
+    if (!api) return;
+
+    const handleSelect = () => {
+      const index = api.selectedScrollSnap();
+      onChange(images[index]);
+    };
+
+    api.on("select", handleSelect);
+
+    // Fire once initially to sync
+    handleSelect();
+
+    return () => {
+      api.off("select", handleSelect);
+    };
+  }, [api, images, onChange]);
+
+  return (
+    <Carousel opts={{ loop: true }} setApi={setApi}>
+      <CarouselContent>
+        {images.map((image, index) => (
+          <CarouselItem key={index}>
+            <Image
+              src={image}
+              alt=""
+              className="w-full h-full image-rendering-pixelated"
+            />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  );
+}
+
+export default { 
+    Color, Colors, ColorValues, 
+    ViewSelect, Image, ImageCarousel 
+};

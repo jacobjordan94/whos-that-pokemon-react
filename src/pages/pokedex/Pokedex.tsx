@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useParams } from "react-router";
 import Pokedex from "@/components/Pokedex.components";
 
-export default function PalettePage({ pokeList }: { pokeList: any }) {
+export default function PokedexPage({ pokeList }: { pokeList: any }) {
     const { pokemonID } = useParams();
     const [pokemon, fetchPokemon] = usePokemon();
 

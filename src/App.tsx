@@ -3,6 +3,7 @@ import GameLayout from './layouts/GameLayout.js';
 import HomePage from './pages/home/Home.js';
 import usePokeList from './hooks/PokeList.js';
 import PalettePage from './pages/palette/Palette.js';
+import HoverPalette from './pages/hover-palette/HoverPalette.js';
 
 function App() {
 
@@ -16,6 +17,7 @@ function App() {
         </Route>
         <Route path="palette/:pokemonID" element={ <PalettePage pokeList={ pokeList } /> } />
         <Route path="pokedex/:pokemonID" element={ <PalettePage pokeList={ pokeList } /> } />
+        <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
       </Routes>
     </BrowserRouter>
   )

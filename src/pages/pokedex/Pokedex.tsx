@@ -1,9 +1,9 @@
 import { useOutletContext } from "react-router";
 import Pokedex from "@/components/Pokedex.components";
 
-export default function PokedexPage({ pokeList }: { pokeList: any }) {
+export default function PokedexPage() {
     
-    const pokemon = useOutletContext<any>();
+    const { pokemon } = useOutletContext<any>();
 
     return (
         pokemon &&

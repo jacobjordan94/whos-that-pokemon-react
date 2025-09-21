@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 
 export default function HoverPalette() {
-    const pokemon = useOutletContext<any>();
+    const { pokemon } = useOutletContext<any>();
     const [currentImage, setCurrentImage] = useState<string>();
     const [rows, setRows] = useState<number>();
     const [hoveredColorId, setHoveredColorId] = useState<string>("");

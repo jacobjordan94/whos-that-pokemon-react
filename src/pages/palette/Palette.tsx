@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useOutletContext } from "react-router";
 import Palette from './Palette.components';
 
-export default function PalettePage({ pokeList }: { pokeList: any }) {
-    const pokemon = useOutletContext();
+export default function PalettePage() {
+    const { pokemon, pokeList } = useOutletContext<any>();
     const [currentImage, setCurrentImage] = useState<string>();
     const { error, colors } = useColorPalette(currentImage);
     const [currentView, setCurrentView] = useState('rgb');

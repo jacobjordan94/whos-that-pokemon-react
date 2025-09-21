@@ -18,8 +18,8 @@ function App() {
           <Route index element={ <HomePage pokeList={pokeList} /> } />
         </Route>
         <Route element={ <PokemonSelectorLayout pokeList={pokeList} /> }>
-          <Route path="palette/:pokemonID" element={ <PalettePage pokeList={ pokeList } /> } />
-          <Route path="pokedex/:pokemonID" element={ <PokedexPage pokeList={ pokeList } /> } />
+          <Route path="palette/:pokemonID" element={ <PalettePage /> } />
+          <Route path="pokedex/:pokemonID" element={ <PokedexPage /> } />
           <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
         </Route>
       </Routes>

@@ -1,0 +1,69 @@
+import { Button } from "@/components/ui/button";
+import usePokemon from "@/hooks/Pokemon";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
+
+export default function PokemonSelectorLayout({ pokeList }: any) {
+    const { pokemonID } = useParams();
+    const [ pokemon, fetchPokemon ] = usePokemon();
+
+    useEffect(() => {
+        if(!pokemonID) return;
+        fetchPokemon(pokemonID);
+    }, [ pokemonID ])
+
+    return (
+        <div className="poke-selector-layout h-screen flex flex-col items-stretch">
+            <div className="poke-selector-layout-content flex-grow">
+                <Outlet context={pokemon} />
+            </div>
+            <div className="poke-selector">
+                <footer>
+                    <NavButton pokeList={pokeList} pokemon={pokemon} direction="prev" />
+                    <NavButton pokeList={pokeList} pokemon={pokemon} direction="next" className="float-end" />
+                </footer>
+            </div>
+        </div>
+    );
+}
+
+type NavButtonProps = { direction: 'prev' | 'next', pokemon: any, pokeList: any, className?: string};
+function NavButton({ pokemon, pokeList, direction, className = '' }: NavButtonProps) {
+    const [link, setLink] = useState<string | undefined>();
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const { pokemonID } = useParams();
+
+    useEffect(() => {
+        if (!(direction && pokemon?.id > -1 && pokeList)) return;
+        const d = direction === 'prev' ? -2 : 0;
+        const newIndex = pokemon.id + d;
+
+        if (newIndex >= 0 && newIndex < pokeList.count) {
+            setLink(pokeList.results[newIndex].name);
+        } else {
+            setLink(undefined);
+        }
+    }, [direction, pokemon, pokeList]);
+
+    const handleClick = () => {
+        if (link && pokemonID) {
+            const newPath = pathname.replace(pokemonID, link);
+            navigate(newPath);
+        }
+    };
+
+    if (!link) return null;
+
+    return (
+        <Button 
+            onClick={handleClick}
+            variant="link"
+            disabled={!link}
+            className={"pkmn-nav-button " + className}
+            aria-label={direction === 'prev' ? 'Go to previous Pokémon' : 'Go to next Pokémon'}
+        >
+            {direction === 'prev' ? `← ${link}` : `${link} →`}
+        </Button>
+    );
+}

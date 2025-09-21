@@ -8,7 +8,7 @@ export default function PalettePage({ pokeList }: { pokeList: any }) {
     const { pokemonID } = useParams();
     const [pokemon, fetchPokemon] = usePokemon();
     const [currentImage, setCurrentImage] = useState<string>();
-    const { error, loading, colors } = useColorPalette(currentImage);
+    const { error, colors } = useColorPalette(currentImage);
     const [currentView, setCurrentView] = useState('rgb');
 
     useEffect(() => {
@@ -16,7 +16,7 @@ export default function PalettePage({ pokeList }: { pokeList: any }) {
     }, [pokemonID]);
 
     return (
-        <Palette.Context value={{ pokemon, currentImage, loadingColors: loading, currentColors: colors, hasError: error, pokeList }}>
+        <Palette.Context value={{ pokemon, currentImage, loadingColors: !Boolean(pokemon), currentColors: colors, hasError: error, pokeList }}>
             <div className="palette-page max-w-xl m-[0_auto] py-4">
                 <Palette.ImageCarousel
                     onChange={image => setCurrentImage(image)}

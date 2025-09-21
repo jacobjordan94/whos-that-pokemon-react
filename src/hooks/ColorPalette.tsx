@@ -1,36 +1,36 @@
-import { extractColors } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
+import { extractColors, type PokemonPalette } from '@/lib/utils';
 
-export type ColorPalette = { loading: boolean, error: boolean, colors?: number[][] };
-const cache = new Map<string, { colors?: number[][]; error: boolean }>();
+const paletteCache = new Map<string, PokemonPalette>();
+export default function useColorPalette(
+  imageSrc: string | null | undefined,
+  unique: boolean = true
+) {
+  const [palette, setPalette] = useState<PokemonPalette>({ error: false });1
 
-export default function useColorPalette(imageSrc: string | undefined): ColorPalette {
-    const [ colorPalette, setColorPalette ] = useState<ColorPalette>({ loading: false, error: false, colors: undefined });
+  useEffect(() => {
+    if (!imageSrc) return;
 
-    useEffect(() => {
-        if(!imageSrc) {
-            setColorPalette({ loading: false, error: false, colors: undefined });
-            return;
-        }
+    const cacheKey = `${imageSrc}::${unique}`;
 
-        if(cache.has(imageSrc)) {
-            setColorPalette({ loading: false, ...cache.get(imageSrc)! });
-            return;
-        }
+    let cancelled = false;
 
-        let cancelled = false;
-        setColorPalette({ loading: true, error: false, colors: undefined });
-        
-        extractColors(imageSrc).then(result => {
-            if(cancelled) return;
-            cache.set(imageSrc, result);
-            setColorPalette({ loading: false, ...result });
-        });        
+    const cached = paletteCache.get(cacheKey);
+    if (cached) {
+      setPalette(cached);
+      return;
+    }
 
-        return () => {
-            cancelled = true;
-        };
-    }, [imageSrc]);
+    extractColors(imageSrc, unique).then((result: PokemonPalette) => {
+      if (cancelled) return;
+      paletteCache.set(cacheKey, result);
+      setPalette(result);
+    });
 
-    return colorPalette;
+    return () => {
+      cancelled = true;
+    };
+  }, [imageSrc, unique]);
+
+  return palette;
 }

@@ -1,19 +1,13 @@
 import useColorPalette from "@/hooks/ColorPalette";
-import usePokemon from "@/hooks/Pokemon";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useState } from "react";
+import { useOutletContext } from "react-router";
 import Palette from './Palette.components';
 
 export default function PalettePage({ pokeList }: { pokeList: any }) {
-    const { pokemonID } = useParams();
-    const [pokemon, fetchPokemon] = usePokemon();
+    const pokemon = useOutletContext();
     const [currentImage, setCurrentImage] = useState<string>();
     const { error, colors } = useColorPalette(currentImage);
     const [currentView, setCurrentView] = useState('rgb');
-
-    useEffect(() => {
-        fetchPokemon(pokemonID);
-    }, [pokemonID]);
 
     return (
         <Palette.Context value={{ pokemon, currentImage, loadingColors: !Boolean(pokemon), currentColors: colors, hasError: error, pokeList }}>

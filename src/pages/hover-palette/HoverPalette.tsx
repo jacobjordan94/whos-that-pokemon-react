@@ -1,21 +1,15 @@
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import useColorPalette from "@/hooks/ColorPalette";
-import usePokemon from "@/hooks/Pokemon";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useOutletContext } from "react-router";
 
 export default function HoverPalette() {
-    const { pokemonID } = useParams();
-    const [pokemon, fetchPokemon] = usePokemon();
+    const pokemon = useOutletContext<any>();
     const [currentImage, setCurrentImage] = useState<string>();
     const [rows, setRows] = useState<number>();
     const [hoveredColorId, setHoveredColorId] = useState<string>("");
 
     const { error, colors } = useColorPalette(currentImage, false);
-
-    useEffect(() => {
-        fetchPokemon(pokemonID);
-    }, [pokemonID]);
 
     useEffect(() => {
         if (!pokemon) return;

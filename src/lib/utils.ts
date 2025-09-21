@@ -16,34 +16,105 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 export type PokemonPalette = { error: boolean, colors?: number[][] };
-export async function extractColors(imageSrc: string): Promise<PokemonPalette> {
-  function findColors(ctx: CanvasRenderingContext2D) {
-    const set = new Set<string>();
-    for(let i = 0; i < ctx.canvas.width; i++) {
-      for(let j = 0; j < ctx.canvas.height; j++) {
-        set.add(
-          ctx.getImageData(i, j, 1, 1).data.slice(0, 3).join(',')
-        );
+export async function extractColors(
+  imageSrc: string,
+  unique: boolean = true
+): Promise<PokemonPalette> {
+  function getSquareColorGrid(ctx: CanvasRenderingContext2D): number[][] {
+    const width = ctx.canvas.width;
+    const height = ctx.canvas.height;
+    const data = ctx.getImageData(0, 0, width, height).data;
+
+    let minX = width, maxX = 0, minY = height, maxY = 0;
+
+    // First, find the bounding box of non-transparent pixels
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const index = (y * width + x) * 4;
+        const alpha = data[index + 3];
+
+        if (alpha !== 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
       }
     }
-    set.delete('0,0,0');
-    return set;
+
+    // Handle completely transparent image
+    if (minX > maxX || minY > maxY) {
+      return [];
+    }
+
+    const croppedWidth = maxX - minX + 1;
+    const croppedHeight = maxY - minY + 1;
+    const squareSize = Math.max(croppedWidth, croppedHeight);
+    const offsetX = Math.floor((squareSize - croppedWidth) / 2);
+    const offsetY = Math.floor((squareSize - croppedHeight) / 2);
+
+    // Create the square grid
+    const squareGrid: number[][] = [];
+
+    for (let y = 0; y < squareSize; y++) {
+      for (let x = 0; x < squareSize; x++) {
+        const sourceX = x - offsetX + minX;
+        const sourceY = y - offsetY + minY;
+
+        let rgba: [number, number, number, number] = [0, 0, 0, 0]; // Default transparent
+
+        if (
+          sourceX >= minX &&
+          sourceX <= maxX &&
+          sourceY >= minY &&
+          sourceY <= maxY
+        ) {
+          const idx = (sourceY * width + sourceX) * 4;
+          rgba = [
+            data[idx],
+            data[idx + 1],
+            data[idx + 2],
+            data[idx + 3],
+          ];
+        }
+
+        squareGrid.push(rgba);
+      }
+    }
+
+    return squareGrid;
   }
-  return loadImage(imageSrc)
-    .then(image => {
-      const c = document.createElement('canvas');
-      const ctx = c.getContext('2d');
-      c.width = image.width;
-      c.height = image.height;
-      ctx?.drawImage(image, 0, 0);
-      const colorSet = findColors(ctx as CanvasRenderingContext2D);
-      const colors = Array.from([...colorSet]).map(rgbString => rgbString.split(',').map(Number));
-      return { error: false, colors };
-    })
-    .catch(_err => {
-      return { error: true };
-    });
+
+  try {
+    const image = await loadImage(imageSrc);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) return { error: true };
+
+    canvas.width = image.width;
+    canvas.height = image.height;
+    ctx.drawImage(image, 0, 0);
+
+    const rawGrid = getSquareColorGrid(ctx);
+
+    if (!rawGrid.length) {
+      return { error: false, colors: [] }; // Entirely transparent
+    }
+
+    // If unique is true, filter duplicate colors
+    const colors = unique
+      ? Array.from(
+          new Set(rawGrid.map(pixel => pixel.join(',')))
+        ).map(str => str.split(',').map(Number))
+      : rawGrid;
+
+    return { error: false, colors };
+  } catch (_err) {
+    return { error: true };
+  }
 }
+
 
 export function rgbToHex(r: number, g: number, b: number) {
   function componentToHex(c: number) {

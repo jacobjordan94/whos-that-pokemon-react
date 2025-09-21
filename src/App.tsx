@@ -15,6 +15,7 @@ function App() {
           <Route index element={ <HomePage pokeList={pokeList} /> } />
         </Route>
         <Route path="palette/:pokemonID" element={ <PalettePage pokeList={ pokeList } /> } />
+        <Route path="pokedex/:pokemonID" element={ <PalettePage pokeList={ pokeList } /> } />
       </Routes>
     </BrowserRouter>
   )

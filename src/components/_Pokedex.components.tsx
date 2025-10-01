@@ -5,8 +5,8 @@ function Pokedex({ ...props }) {
     const [isOpen, setIsOpen] = useState(true);
 
     return (
-        <div data-is-open={isOpen} className="flex group justify-center items-center h-screen bg-gray-100 overflow-hidden">
-            <div className="relative w-[640px] h-[400px] perspective-[2000px]">
+        <div data-is-open={isOpen} className="flex group justify-center items-center h-screen bg-gray-100 overflow-hidden p-4">
+            <div className="relative w-full max-w-[90vw] aspect-video" style={{ perspective: '2000px' }}>
                 <LeftPanel />
                 <RightPanel isOpen={isOpen} setIsOpen={setIsOpen}>
                     {/* Black Screen */}
@@ -73,28 +73,67 @@ function Screen({ ...props }) {
 }
 
 function DPad({ size = 16, onDPadClick }: any) {
-    const DPadButton = ({ onClick }: { onClick: () => void }) =>
-        <button onClick={onClick} className="bg-neutral-700 cursor-pointer hover:bg-neutral-600 w-full h-full" />;
-    return (
-        <div className={`w-${size} h-${size}`}>
-            <div className="grid grid-cols-3 grid-rows-3 w-full h-full">
-                {/* Top row */}
-                <div />
-                <DPadButton onClick={() => onDPadClick("up")}/>
-                <div />
-                {/* Middle row */}
-                <DPadButton onClick={() => onDPadClick("left")}/>
-                <div className="bg-neutral-700 w-full h-full" />
-                <DPadButton onClick={() => onDPadClick("right")}/>
-                {/* Bottom row */}
-                <div />
-                <DPadButton onClick={() => onDPadClick("down")}/>
-                <div />
-            </div>
-        </div>
-    );
-}
+  const [currentDirection, setCurrentDirection] = useState<string | null>(null);
 
+  const DPadButton = ({ onClick }: { onClick: () => void }) => (
+    <button
+      onMouseDown={onClick}
+      onTouchStart={onClick}
+      onMouseUp={() => handleClick(null)}
+      onTouchEnd={() => handleClick(null)}
+      onMouseLeave={() => handleClick(null)}
+      className="bg-neutral-700 cursor-pointer hover:bg-neutral-600 w-full h-full active:scale-[0.98] transition-transform"
+    />
+  );
+
+  function handleClick(direction: string | null) {
+    setCurrentDirection(direction);
+    if (!direction) return;
+    onDPadClick(direction);
+  }
+
+  const perspective = size * 4; // ← Dynamic perspective based on prop
+
+  return (
+    <div className={`w-${size} h-${size} flex items-center justify-center`}>
+      <div style={{ perspective: `${perspective}px`, width: `${perspective}px`, height: `${perspective}px` }}>
+        <div
+          data-current-direction={currentDirection}
+          className={`
+            w-full h-full grid grid-cols-3 grid-rows-3
+            transition-transform duration-150 ease-in-out
+            data-[current-direction=up]:rotate-x-[8deg]
+            data-[current-direction=down]:-rotate-x-[8deg]
+            data-[current-direction=left]:rotate-y-[-8deg]
+            data-[current-direction=right]:rotate-y-[8deg]
+          `}
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          {/* Top row */}
+          <div />
+          <DPadButton onClick={() => handleClick("up")} />
+          <div />
+
+          {/* Middle row */}
+          <DPadButton onClick={() => handleClick("left")} />
+          <div
+            className="bg-neutral-700 w-full h-full shadow-inner"
+            style={{
+              background: "linear-gradient(145deg, #4b5563, #374151)",
+              boxShadow: "inset 2px 2px 4px rgba(0,0,0,0.2), inset -2px -2px 4px rgba(255,255,255,0.05)",
+            }}
+          />
+          <DPadButton onClick={() => handleClick("right")} />
+
+          {/* Bottom row */}
+          <div />
+          <DPadButton onClick={() => handleClick("down")} />
+          <div />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function LeftPanelControls({ ...props }) {
 
@@ -117,7 +156,7 @@ function LeftPanel({}) {
     return (
         <div className="absolute top-0 left-0 h-full flex z-10">
             {/* Left Panel */}
-            <div className="w-[306px] relative z-10 pb-1">
+            <div className="w-[48%] relative z-10 pb-1">
                 <div className="bg-red-700 rounded-lg rounded-br-none flex flex-col items-stretch h-full">
                     <div className="panel-header p-4 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-1px_rgba(0,0,0,0.06)]">
                         {/* Blue Dome and Lights */}
@@ -139,7 +178,7 @@ function LeftPanel({}) {
                 </div>
             </div>
             {/* Hinge */}
-            <div className="w-3 rounded-md z-20 pt-[68px]">
+            <div className="w-[1.5%] rounded-md z-20 pt-[17%]">
                 <div className="inset-0 h-full bg-gradient-to-r from-red-800 via-red-700 to-red-800 rounded-md" />
             </div>
         </div>    
@@ -158,10 +197,10 @@ function RightPanel({ isOpen, setIsOpen, children, flipDuration = 500 }: any) {
             data-show-back={showBack}
             onClick={() => setIsOpen(!isOpen)}
             className={`
-                absolute group top-0 left-[306px] w-[306px] h-full
+                absolute group top-0 left-[48%] w-[48%] h-full
                 transform-gpu transition-[transform_shadow_position] duration-500 ease-in-out origin-left
                 data-[is-open=true]:rotate-y-0 rotate-y-[-180deg] data-[is-open=true]:shadow-none
-                z-30 cursor-pointer pt-[72px] pb-1 data-[is-open=true]:left-[318px]
+                z-30 cursor-pointer pt-[18%] pb-1 data-[is-open=true]:left-[49.5%]
             `}
             style={{
                 transformStyle: 'preserve-3d',

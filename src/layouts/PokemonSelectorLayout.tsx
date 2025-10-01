@@ -14,7 +14,7 @@ export default function PokemonSelectorLayout({ pokeList }: any) {
 
     return (
         <div className="poke-selector-layout h-screen flex flex-col items-stretch">
-            <div className="poke-selector-layout-content flex-grow">
+            <div className="poke-selector-layout-content flex-grow overflow-auto">
                 <Outlet context={{pokemon, pokeList}} />
             </div>
             <div className="poke-selector">

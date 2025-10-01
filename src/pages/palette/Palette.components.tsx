@@ -11,10 +11,35 @@ type PaletteContext = { pokemon: any, currentImage: string, loadingColors: boole
 const Context = createContext<Partial<PaletteContext>>({});
 
 function Color({ ...props }) {
+    const [copied, setCopied] = useState(false);
+    const colorString = props.view === 'hex'
+        ? rgbToHex(props.color[0], props.color[1], props.color[2]).toUpperCase()
+        : props.view === 'rgba'
+        ? `rgba(${props.color[0]}, ${props.color[1]}, ${props.color[2]}, ${props.color[3]})`
+        : `rgb(${props.color[0]}, ${props.color[1]}, ${props.color[2]})`;
+
+    const handleClick = () => {
+        navigator.clipboard.writeText(colorString);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
     return (
-        <div className="palette-color px-4">
-            <div className="group color-container cursor-pointer transition-[scale_translate] rounded-md overflow-hidden shadow-black hover:scale-110 hover:shadow-md hover:-translate-y-8">
-                <AspectRatio className="transition-[border-radius] rounded-b-md group-hover:rounded-b-none" ratio={ 1 } style={{ backgroundColor: `rgba(${props.color[0]},${props.color[1]},${props.color[2]},${props.color[3]})` }} />
+        <div className="palette-color">
+            <div
+                onClick={handleClick}
+                className="group color-container cursor-pointer transition-all duration-300 rounded-lg overflow-hidden border-2 border-transparent hover:border-primary/50 hover:scale-105 hover:shadow-xl relative"
+            >
+                <AspectRatio
+                    className="transition-all duration-300"
+                    ratio={1}
+                    style={{ backgroundColor: `rgba(${props.color[0]},${props.color[1]},${props.color[2]},${props.color[3]})` }}
+                />
+                {copied && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-white text-sm font-semibold">
+                        Copied!
+                    </div>
+                )}
                 <ColorValues rgba={props.color} view={props.view} />
             </div>
         </div>
@@ -29,7 +54,7 @@ function Colors({ ...props }) {
 
 function ColorValues({ rgba: [ r, g, b, a ], view = 'rgb' }: {rgba: number[], view: 'rgb' | 'rgba' | 'hex' }) {
     return (
-        <div data-view={view} className="palette-colors group text-center *:hidden text-xs py-2 px-0.5">
+        <div data-view={view} className="palette-colors group text-center *:hidden text-xs py-3 px-2 bg-background/95 backdrop-blur-sm font-mono">
             <div className="color rgb group-data-[view=rgb]:block" >
                 { `rgb(${r}, ${g}, ${b})` }
             </div>
@@ -46,14 +71,14 @@ function ColorValues({ rgba: [ r, g, b, a ], view = 'rgb' }: {rgba: number[], vi
 function ViewSelect({...props}) {
     return (
         <Select onValueChange={props.onValueChange} value={ props.currentView }>
-            <SelectTrigger>
-                <SelectValue className="w-full">{ props.currentView }</SelectValue>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue className="w-full uppercase font-mono">{ props.currentView }</SelectValue>
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
-                    <SelectItem value="rgb">rgb</SelectItem>
-                    <SelectItem value="rgba">rgba</SelectItem>
-                    <SelectItem value="hex">hex</SelectItem>
+                    <SelectItem value="rgb" className="font-mono">RGB</SelectItem>
+                    <SelectItem value="rgba" className="font-mono">RGBA</SelectItem>
+                    <SelectItem value="hex" className="font-mono">HEX</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
@@ -144,12 +169,14 @@ function NavButton({ direction }: NavButtonProps) {
         if (link) navigate(`../${link}`, { relative: 'path' });
     };
 
-    if (!link) return null;
+    if (!link) return <div className="w-32" />;
     return (
-        <Button 
-            onClick={handleClick} variant="link" 
-            disabled={!link} className="nav-button"
-                aria-label={direction === 'prev' ? 'Go to previous Pokémon' : 'Go to next Pokémon'}
+        <Button
+            onClick={handleClick}
+            variant="outline"
+            disabled={!link}
+            className="nav-button capitalize min-w-32"
+            aria-label={direction === 'prev' ? 'Go to previous Pokémon' : 'Go to next Pokémon'}
         >
             {direction === 'prev' ? `← ${link}` : `${link} →`}
         </Button>

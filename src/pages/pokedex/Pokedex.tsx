@@ -47,7 +47,7 @@ export default function PokedexPage({ pokeList }: any) {
 
     if(!pokemon) return <Skeleton className="size-full" />
     return (
-        <div className="default-pokedex-screen flex items-stretch h-full bg-green-700 inset-shadow-black inset-shadow-sm relative font-['Press_Start_2P'] ">
+        <div className="default-pokedex-screen flex items-stretch h-full bg-green-700 inset-shadow-black inset-shadow-sm relative font-['Press_Start_2P']">
             <div className="flex-grow flex flex-col items-stretch text-white h-full opacity-80">
                 <div className="image-wrap flex-grow flex justify-center">
                     <Image className="[image-rendering:pixelated]" src={pokemon.sprites.front_default} />

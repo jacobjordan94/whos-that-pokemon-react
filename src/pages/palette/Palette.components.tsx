@@ -1,7 +1,7 @@
 import AppImage from "@/components/Image";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import { rgbToHex } from "@/lib/utils";
+import { cn, rgbToHex } from "@/lib/utils";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -95,8 +95,9 @@ function Image({...props}) {
 
 type ImageCarouselProps = {
     onChange: (value: string) => void;
+    className: string;
 };
-function ImageCarousel({ onChange }: ImageCarouselProps) {
+function ImageCarousel({ onChange, className }: ImageCarouselProps) {
     const [api, setApi] = useState<CarouselApi | null>(null);
     const { pokemon } = useContext(Context);
 
@@ -129,15 +130,19 @@ function ImageCarousel({ onChange }: ImageCarouselProps) {
     }, [pokemon]);
 
     return (
-        <Carousel opts={{ loop: true }} setApi={setApi}>
+        <Carousel opts={{ loop: true }} setApi={setApi} className={cn(className)}>
             <CarouselContent>
                 {images.map((image, index) => (
-                    <CarouselItem key={index}>
-                        <Image
-                            src={image}
-                            alt=""
-                            className="w-full h-full image-rendering-pixelated"
-                        />
+                    <CarouselItem key={index} className="p-6">
+                        <div className="rounded-xl p-6">
+                            <div className="rounded-xl inset-shadow-sm inset-shadow-black border-neutral-500 border-3 bg-radial from-black/30 via-black/20 to-black/50">
+                                <Image
+                                    src={image}
+                                    alt=""
+                                    className="image-rendering-pixelated size-full"
+                                />
+                            </div>
+                        </div>
                     </CarouselItem>
                 ))}
             </CarouselContent>

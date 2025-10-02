@@ -7,13 +7,14 @@ import HoverPalette from './pages/hover-palette/HoverPalette.js';
 import PokedexPage from './pages/pokedex/Pokedex.js';
 import PokemonSelectorLayout from './layouts/PokemonSelectorLayout.js';
 import PokedexLayout from './layouts/pokedex-layout.js';
+import Header from './components/header/header.js';
 
 function App() {
 
   const { data: pokeList } = usePokeList();
 
   return ( pokeList &&
-    <main className='h-screen bg-neutral-600 relative overflow-hidden'>
+    <main className='h-screen bg-neutral-600 relative overflow-hidden flex flex-col'>
       {/* Pokeball background pattern - rotated -45deg */}
       <div
         className="absolute inset-0 opacity-10 pointer-events-none"
@@ -29,20 +30,23 @@ function App() {
           left: '-50%'
         }}
       />
-      <div className="relative z-10 h-full">
+      <div className="relative z-10 flex flex-col h-full">
         <BrowserRouter>
-          <Routes>
-            <Route element={ <GameLayout /> }>
-              <Route index element={ <HomePage pokeList={pokeList} /> } />
-            </Route>
-            <Route element={ <PokemonSelectorLayout pokeList={pokeList} /> }>
-              <Route path="palette/:pokemonID" element={ <PalettePage /> } />
-              <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
-            </Route>
-            <Route element={<PokedexLayout />} >
-              <Route path="pokedex/:pokemonID" element={ <PokedexPage pokeList={pokeList} /> } />
-            </Route>
-          </Routes>
+          <Header />
+          <div className="flex-1 overflow-auto">
+            <Routes>
+              <Route element={ <GameLayout /> }>
+                <Route index element={ <HomePage pokeList={pokeList} /> } />
+              </Route>
+              <Route element={ <PokemonSelectorLayout pokeList={pokeList} /> }>
+                <Route path="palette/:pokemonID" element={ <PalettePage /> } />
+                <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
+              </Route>
+              <Route element={<PokedexLayout />} >
+                <Route path="pokedex/:pokemonID" element={ <PokedexPage pokeList={pokeList} /> } />
+              </Route>
+            </Routes>
+          </div>
         </BrowserRouter>
       </div>
     </main>

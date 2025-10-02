@@ -10,7 +10,7 @@ import PokedexLayout from './layouts/pokedex-layout.js';
 
 function App() {
 
-  const [ pokeList ] = usePokeList();
+  const { data: pokeList } = usePokeList();
 
   return ( pokeList &&
     <main className='h-screen bg-neutral-600 relative overflow-hidden'>

@@ -1,18 +1,12 @@
 import Pokedex from "@/components/pokedex/pokedex";
 import usePokemon from "@/hooks/Pokemon";
-import { useEffect } from "react";
 import { Outlet, useParams } from "react-router";
 import { DPadProvider } from "@/contexts/DPadContext";
 
 export default function PokedexLayout() {
 
     const { pokemonID } = useParams();
-    const [ pokemon, fetchPokemon ] = usePokemon();
-
-    useEffect(() => {
-        if(!pokemonID) return;
-        fetchPokemon(pokemonID);
-    }, [ pokemonID ]);
+    const { data: pokemon } = usePokemon(pokemonID);
 
     return (
         <DPadProvider>

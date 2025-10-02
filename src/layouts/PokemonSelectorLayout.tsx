@@ -5,12 +5,7 @@ import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 
 export default function PokemonSelectorLayout({ pokeList }: any) {
     const { pokemonID } = useParams();
-    const [ pokemon, fetchPokemon ] = usePokemon();
-
-    useEffect(() => {
-        if(!pokemonID) return;
-        fetchPokemon(pokemonID);
-    }, [ pokemonID ])
+    const { data: pokemon } = usePokemon(pokemonID);
 
     return (
         <div className="poke-selector-layout h-screen flex flex-col items-stretch">

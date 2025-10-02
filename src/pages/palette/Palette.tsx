@@ -4,6 +4,7 @@ import { useOutletContext } from "react-router";
 import Palette from './Palette.components';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import PokemonNameFormatted from "@/components/pokemon-name";
 
 export default function PalettePage() {
     const { pokemon, pokeList } = useOutletContext<any>();
@@ -19,7 +20,9 @@ export default function PalettePage() {
                 {pokemon && (
                     <div className="text-center space-y-2">
                         <h1 className="text-lg md:text-3xl font-bold capitalize text-white">
-                            {pokemon.name}
+                            <PokemonNameFormatted>
+                                {pokemon.name}
+                            </PokemonNameFormatted>
                         </h1>
                         <div className="md:text-base flex justify-center gap-2 flex-wrap">
                             <Badge variant="secondary">#{pokemon.id}</Badge>

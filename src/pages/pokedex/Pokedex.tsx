@@ -4,6 +4,7 @@ import Image from "@/components/Image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDPad } from "@/contexts/DPadContext";
 import { cn } from "@/lib/utils";
+import PokemonNameFormatted from "@/components/pokemon-name";
 
 export default function PokedexPage({ pokeList }: any) {
     const { pokemon } = useOutletContext<any>();
@@ -53,7 +54,9 @@ export default function PokedexPage({ pokeList }: any) {
                     <Image className="[image-rendering:pixelated]" src={pokemon.sprites.front_default} />
                 </div>
                 <div className="info text-center pb-[3%] text-[1vw]">
-                    { pokemon.name }
+                    <PokemonNameFormatted>
+                        { pokemon.name }
+                    </PokemonNameFormatted>
                 </div>
             </div>
             {/* Grid overlay */}

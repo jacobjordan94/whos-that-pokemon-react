@@ -7,6 +7,7 @@ import { WifiHigh, WifiOff } from "lucide-react";
 import { type ComponentProps} from "react";
 import useDate from "@/hooks/use-date";
 import { cn } from "@/lib/utils";
+import PokedexTypography from "@/components/pokedex/pokedex-typography";
 
 export default function PokedexLayout() {
 
@@ -30,7 +31,9 @@ export default function PokedexLayout() {
 function PokedexHeader() {
     return (
         <div className="flex justify-between items-center opacity-75">
-            <TimeDate />
+            <PokedexTypography.XS>
+                <TimeDate />
+            </PokedexTypography.XS>
             <div className="aspect-square h-full">
                 <NetworkIndicator />
             </div>
@@ -55,7 +58,7 @@ function TimeDate() {
 
     const formatted = `${day} ${dayNum} ${month}/${year} - ${hours}:${minutes}`;
 
-    return <span className="text-white font-semibold text-[1vw]">{formatted}</span>
+    return <span className="text-white font-semibold">{formatted}</span>
 }
 
 function PokedexScreen({ children, className }: ComponentProps<'div'>) {
@@ -65,7 +68,7 @@ function PokedexScreen({ children, className }: ComponentProps<'div'>) {
         large: "bg-[linear-gradient(0deg,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:16px_16px]",
     };
     return (
-        <div className={cn("default-pokedex-screen flex flex-col size-full items-stretch relative bg-green-700 inset-shadow-black inset-shadow-sm font-['Press_Start_2P']", className)}>
+        <div className={cn("default-pokedex-screen flex flex-col size-full items-stretch relative bg-green-700 inset-shadow-black inset-shadow-sm font-['Press_Start_2P'] @container", className)}>
             { children }
             {/* Grid overlay */}
             <div className={cn("absolute inset-0 pointer-events-none z-20", grids.scanline)} />
@@ -81,7 +84,7 @@ export function PokedexPageBase({ children, className, name, layout = 'default',
     return (
         <main 
             {...props} data-name={name} data-layout={layout} 
-            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none`, className)}
+            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none text-white`, className)}
         >
             { children }
         </main>

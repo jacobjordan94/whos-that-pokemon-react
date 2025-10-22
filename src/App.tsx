@@ -8,6 +8,7 @@ import PokedexPage from './pages/pokedex/Pokedex.js';
 import PokemonSelectorLayout from './layouts/PokemonSelectorLayout.js';
 import PokedexLayout from './layouts/pokedex-layout.js';
 import Header from './components/header/header.js';
+import PokedexIndex from './pages/pokedex/index.js';
 
 function App() {
 
@@ -42,8 +43,9 @@ function App() {
                 <Route path="palette/:pokemonID" element={ <PalettePage /> } />
                 <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
               </Route>
-              <Route element={<PokedexLayout />} >
-                <Route path="pokedex/:pokemonID" element={ <PokedexPage pokeList={pokeList} /> } />
+              <Route path='pokedex' element={<PokedexLayout />} >
+                <Route index element={<PokedexIndex />} />
+                <Route path="pokemon/:pokemonID" element={ <PokedexPage pokeList={pokeList} /> } />
               </Route>
             </Routes>
           </div>

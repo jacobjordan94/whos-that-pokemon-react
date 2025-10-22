@@ -81,7 +81,7 @@ export function PokedexPageBase({ children, className, name, layout = 'default',
     return (
         <main 
             {...props} data-name={name} data-layout={layout} 
-            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75`, className)}
+            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none`, className)}
         >
             { children }
         </main>

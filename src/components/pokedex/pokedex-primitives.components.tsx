@@ -70,7 +70,10 @@ const LED = ({ border = false, on = false, glare = false, size, color = "bg-blue
     );
 }
 
-const DPad = ({ onDPad, className }: any) => {
+type DPadProps = ComponentProps<'div'> & {
+    onPokedexButton: (val: 'up' | 'down' | 'left' | 'right') => void;
+};
+const DPad = ({ onPokedexButton, className, ...props }: DPadProps) => {
     const DPadButton = ({ direction }: any) => {
         let rotation, rounded = 'rounded-md ', shadow = '';
         switch (direction) {
@@ -96,7 +99,7 @@ const DPad = ({ onDPad, className }: any) => {
                 break;
         }
         return (
-            <Button variant="dpad" size="full" className={cn(rounded, shadow, className)} onClick={() => onDPad(direction)}>
+            <Button variant="dpad" size="full" className={cn(rounded, shadow)} onClick={() => onPokedexButton(direction)}>
                 <TriangleIcon style={{ transform: `rotate(${rotation})` }}
                               className="text-white/20"
                 />
@@ -104,7 +107,7 @@ const DPad = ({ onDPad, className }: any) => {
         );
     }
     return (
-        <div className="d-pad-wrap aspect-square w-[20cqw] bg-red-600 rounded-full">
+        <div {...props} className={cn("d-pad-wrap aspect-square w-[20cqw] bg-red-600 rounded-full", className)}>
             <div className="grid grid-cols-3 aspect-square size-full">
                 <div /><DPadButton  direction="up"/><div />
                 <DPadButton direction="left" /><div className="bg-neutral-600 z-10" /><DPadButton direction="right" />
@@ -114,19 +117,30 @@ const DPad = ({ onDPad, className }: any) => {
     );
 }
 
-const PrimaryButtons = ({ className }: ComponentProps<'div'>) => {
+type PrimaryButtonsProps = ComponentProps<'div'> & { onPokedexButton: (val: 'a' | 'b') => void };
+const PrimaryButtons = ({ onPokedexButton, className, ...props }: PrimaryButtonsProps) => {
     const textShadow = '0px 1px 0px rgba(255,255,255,.1), 0px -1px 0px rgba(0,0,0,.7)';
     return (
-        <div className={cn("primary-buttons flex gap-[2cqw] items-end justify-end", className)}>
+        <div {...props} className={cn("primary-buttons flex gap-[2cqw] items-end justify-end", className)}>
             <ButtonBase asChild>
-                <Button variant="pokedexPrimary" className="aspect-square rounded-full h-[50%] text-[7cqw]" style={{ textShadow }}>
+                <Button 
+                    variant="pokedexPrimary" 
+                    className="aspect-square rounded-full h-[50%] text-[7cqw]" 
+                    style={{ textShadow }}
+                    onClick={() => onPokedexButton('b')}
+                >
                     <span className="translate-y-[-0.35cqh]">
                         B
                     </span>
                 </Button>
             </ButtonBase>
             <ButtonBase asChild>
-                <Button variant="pokedexPrimary" className="aspect-square rounded-full h-[50%] text-[7cqw] drop-shadow-black/50 drop-shadow-sm mb-[4cqh]" style={{ textShadow }}>
+                <Button 
+                    variant="pokedexPrimary" 
+                    className="aspect-square rounded-full h-[50%] text-[7cqw] mb-[4cqh]" 
+                    style={{ textShadow }}
+                    onClick={() => onPokedexButton('a')}
+                >
                     <span className="translate-y-[-0.35cqh]">
                         A
                     </span>
@@ -136,17 +150,18 @@ const PrimaryButtons = ({ className }: ComponentProps<'div'>) => {
     );
 };
 
-const StartSelectButtons = ({ className }: ComponentProps<'div'>) =>
-    <div className={cn("start-select-buttons space-x-[4cqw] flex text-[4cqw] *:items-center font-extrabold font-[Sans-Serif] items-end", className)}>
+type StartSelectButtonProps = ComponentProps<'div'> & { onPokedexButton: (val: 'start' | 'select') => void };
+const StartSelectButtons = ({ className, onPokedexButton, ...props }: StartSelectButtonProps) =>
+    <div {...props} className={cn("start-select-buttons space-x-[4cqw] flex text-[4cqw] *:items-center font-extrabold font-[Sans-Serif] items-end", className)}>
         <div className="flex flex-col">
             <ButtonBase asChild>
-                <Button variant="start/select" className="w-[16cqw] h-[2cqh]"></Button>
+                <Button variant="start/select" className="w-[16cqw] h-[2cqh]" onClick={() => onPokedexButton('select')} />
             </ButtonBase>
             <span className="tracking-[0.3cqw] text-black/30">Select</span>
         </div>
         <div className="flex flex-col">
             <ButtonBase asChild>
-                <Button variant="start/select" className="w-[16cqw] h-[2cqh]" />
+                <Button variant="start/select" className="w-[16cqw] h-[2cqh]" onClick={() => onPokedexButton('start')} />
             </ButtonBase>
             <span className="tracking-[0.3cqw] text-black/30">Start</span>
         </div>
@@ -186,7 +201,7 @@ const Hinge = ({}) =>
         "
     />
 
-const RightPanel = ({children, className, onDPad}: any) =>
+const RightPanel = ({children, className, onPokedexButton }: any) =>
     <Panel
         Header={<Header />}
         className={cn("right-panel bg-red-600 rounded-xl rounded-bl-none portrait:rounded-bl-xl @container", className)}
@@ -199,9 +214,9 @@ const RightPanel = ({children, className, onDPad}: any) =>
                 </Screen>
                 <div className="controls flex-1 @container flex">
                     <div className="buttons-container flex justify-between mt-auto h-[50%] w-full">
-                        <DPad onDPad={onDPad} />
-                        <StartSelectButtons />
-                        <PrimaryButtons  />
+                        <DPad onPokedexButton={onPokedexButton} />
+                        <StartSelectButtons onPokedexButton={onPokedexButton} />
+                        <PrimaryButtons onPokedexButton={onPokedexButton} />
                     </div>
                 </div>
             </div>

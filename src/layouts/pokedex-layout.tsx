@@ -1,13 +1,14 @@
 import Pokedex from "@/components/pokedex/pokedex";
 import usePokemon from "@/hooks/Pokemon";
-import { Outlet, useParams } from "react-router";
+import { Outlet, useNavigate, useParams } from "react-router";
 import useOnline from "@/hooks/use-online";
-import { WifiHigh, WifiOff } from "lucide-react";
-import { type ComponentProps} from "react";
+import { AlertCircle, WifiHigh, WifiOff } from "lucide-react";
+import { useEffect, type ComponentProps} from "react";
 import useDate from "@/hooks/use-date";
 import { cn } from "@/lib/utils";
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
-import { PokedexButtonProvider } from "@/contexts/pokedex-buttons";
+import { PokedexButtonProvider, usePokedexButtons } from "@/contexts/pokedex-buttons";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 export default function PokedexLayout() {
 
@@ -19,8 +20,10 @@ export default function PokedexLayout() {
             <div className="w-[70vw] portrait:h-screen m-[0_auto] landscape:h-full flex items-center justify-center portrait:p-[1%] portrait:m-[unset] portrait:w-full">
                 <Pokedex className="w-full portrait:h-full drop-shadow-black/50 drop-shadow-2xl">
                     <PokedexScreen>
-                        <PokedexHeader />
-                        <Outlet context={{ pokemon }} />
+                        <ErrorBoundary fallback={({ error, reset }) => <ErrorScreen error={error} handleReset={reset} />}>
+                            <PokedexHeader />
+                            <Outlet context={{ pokemon }} />
+                        </ErrorBoundary>
                     </PokedexScreen>
                 </Pokedex>
             </div>
@@ -73,6 +76,44 @@ function PokedexScreen({ children, className }: ComponentProps<'div'>) {
             {/* Grid overlay */}
             <div className={cn("absolute inset-0 pointer-events-none z-20", grids.scanline)} />
         </div>
+    );
+}
+
+type ErrorScreenProps = ComponentProps<'div'> & {
+    error: Error | null;
+    handleReset: () => void;
+};
+function ErrorScreen({ error, handleReset, ...props }: ErrorScreenProps) {
+    const { registerHandler } = usePokedexButtons();
+    const navigate = useNavigate();
+    useEffect(() => {
+        if(!registerHandler || !navigate) return;
+        registerHandler(() => {
+            navigate('/pokedex');
+            handleReset();
+        } );
+    }, [ registerHandler, navigate ]);
+
+    return (
+        <PokedexPageBase {...props} name="error" className="size-full w-[70cqw] m-auto text-white py-[4cqw] flex flex-col items-stretch">
+            <PokedexTypography.H4 className="flex-1 text-destructive">
+                Uh-oh!
+            </PokedexTypography.H4>
+            <PokedexTypography.SM className="text-center flex-1">
+                Click any button to try again.
+            </PokedexTypography.SM>
+            {  error?.message &&
+                <PokedexTypography.XS>
+                    <span className="text-destructive">Error:</span> { error?.message }
+                </PokedexTypography.XS>
+            }
+            <div className="flex gap-[4cqw] items-center">
+                <AlertCircle className="size-[20cqw]"></AlertCircle>
+                <PokedexTypography.XS2 className="font-semibold">
+                    If the issue persists, return this device to Professor Oak in Palette Town.
+                </PokedexTypography.XS2>
+            </div>
+        </PokedexPageBase>
     );
 }
 

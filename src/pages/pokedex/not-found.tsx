@@ -1,5 +1,5 @@
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
-import { useDPad } from "@/contexts/DPadContext";
+import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import { PokedexPageBase } from "@/layouts/pokedex-layout";
 import { X } from "lucide-react";
 import { useEffect } from "react";
@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 
 export default function NotFoundPokedexPage() {
 
-    const { registerHandler } = useDPad();
+    const { registerHandler } = usePokedexButtons();
     const nav = useNavigate();
 
     useEffect(() => {

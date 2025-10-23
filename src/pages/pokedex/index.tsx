@@ -1,13 +1,15 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import { useDPad } from "@/contexts/DPadContext";
+import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import { PokedexPageBase } from "@/layouts/pokedex-layout";
 import { ArrowBigLeft, ArrowBigRight, Cog, Dog, Home } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function PokedexIndex() {
 
     const [ api, setApi ] = useState<CarouselApi>();
-    const { registerHandler } = useDPad();
+    const { registerHandler } = usePokedexButtons();
+    const navigate = useNavigate();
     
     const navItems = [
         { name: 'Home', route: '/', icon: Home },
@@ -15,12 +17,22 @@ export default function PokedexIndex() {
         { name: 'Settings', route: '/settings', icon: Cog }
     ];
 
-    registerHandler(direction => {
-        switch (direction) {
-            case 'left': api?.canScrollPrev() && api.scrollPrev(); break;
-            case 'right': api?.canScrollNext() && api.scrollNext(); break;
-        }
-    });
+    useEffect(() => {
+        if(!registerHandler || !api) return;
+        registerHandler(button => {
+            switch (button) {
+                case 'left': api?.canScrollPrev() && api.scrollPrev(); break;
+                case 'right': api?.canScrollNext() && api.scrollNext(); break;
+                case 'a': {
+                    const i = api?.selectedScrollSnap();
+                    const route = navItems[i].route;
+                    navigate('/pokedex' + route);
+                    break;
+                }
+            }
+        });
+    }, [ registerHandler, api ]);
+
     
     return (
         <PokedexPageBase name="home" className="text-white w-[70%] m-auto">

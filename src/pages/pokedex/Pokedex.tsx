@@ -2,14 +2,14 @@ import { useNavigate, useOutletContext } from "react-router";
 import { useEffect, useMemo } from "react";
 import Image from "@/components/Image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDPad } from "@/contexts/DPadContext";
-import { cn } from "@/lib/utils";
 import PokemonNameFormatted from "@/components/pokemon-name";
 import { PokedexPageBase } from "@/layouts/pokedex-layout";
+import { usePokedexButtons } from "@/contexts/pokedex-buttons";
+
 
 export default function PokedexPage({ pokeList }: any) {
     const { pokemon } = useOutletContext<any>();
-    const { registerHandler } = useDPad();
+    const { registerHandler } = usePokedexButtons();
     const navigate = useNavigate();
 
     const navigation = useMemo(() => {
@@ -32,11 +32,12 @@ export default function PokedexPage({ pokeList }: any) {
     useEffect(() => {
         if (!navigation) return;
 
-        registerHandler((direction) => {
-            if (direction === 'left') {
-                navigate(`../${navigation.prev.name}`, { relative: 'path' });
-            } else if (direction === 'right') {
-                navigate(`../${navigation.next.name}`, { relative: 'path' });
+        registerHandler((button) => {
+            switch(button) {
+                case 'left':  navigate(`../${navigation.prev.name}`, { relative: 'path' }); break;
+                case 'right': navigate(`../${navigation.next.name}`, { relative: 'path' }); break;
+                case 'a': break;
+                case 'b': navigate('..'); break;
             }
         });
     }, [registerHandler, navigation, navigate]);

@@ -3,17 +3,26 @@ import usePokemon from "@/hooks/Pokemon";
 import { Outlet, useNavigate, useParams } from "react-router";
 import useOnline from "@/hooks/use-online";
 import { AlertCircle, WifiHigh, WifiOff } from "lucide-react";
-import { useEffect, type ComponentProps} from "react";
+import { useEffect, useState, type ComponentProps} from "react";
 import useDate from "@/hooks/use-date";
 import { cn } from "@/lib/utils";
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
 import { PokedexButtonProvider, usePokedexButtons } from "@/contexts/pokedex-buttons";
 import { ErrorBoundary } from "@/components/error-boundary";
+import type { Pokemon } from "@/types/Pokemon";
+import { Separator } from "@/components/ui/separator";
+
+type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
+type PokedexControls = PokedexControl[];
 
 export default function PokedexLayout() {
 
     const { pokemonID } = useParams();
     const { data: pokemon } = usePokemon(pokemonID);
+    const [ footerDisplay, setFooterDisplay ] = useState<'hidden' | 'controls'>('controls');
+    const [ footerControls, setFooterControls ] = useState<PokedexControls>();
+
+    const outletContext: PokedexOutletContext = { pokemon, setFooterDisplay, setFooterControls };
 
     return (
         <PokedexButtonProvider>
@@ -22,7 +31,8 @@ export default function PokedexLayout() {
                     <PokedexScreen>
                         <ErrorBoundary fallback={({ error, reset }) => <ErrorScreen error={error} handleReset={reset} />}>
                             <PokedexHeader />
-                            <Outlet context={{ pokemon }} />
+                            <Outlet context={outletContext} />
+                            <PokedexFooter display={ footerDisplay } controls={footerControls} />
                         </ErrorBoundary>
                     </PokedexScreen>
                 </Pokedex>
@@ -30,6 +40,12 @@ export default function PokedexLayout() {
         </PokedexButtonProvider>
     );
 }
+
+export type PokedexOutletContext = {
+    pokemon?: Pokemon | undefined | null;
+    setFooterDisplay: (value: 'hidden' | 'controls') => void;
+    setFooterControls: (value: PokedexControls) => void ;
+};
 
 function PokedexHeader() {
     return (
@@ -39,6 +55,31 @@ function PokedexHeader() {
             </PokedexTypography.XS>
             <div className="aspect-square h-full">
                 <NetworkIndicator />
+            </div>
+        </div>
+    );
+}
+
+// WIP
+type PokedexFooterProps = ComponentProps<'div'> & {
+    controls?: PokedexControls;
+    display: 'hidden' | 'controls';
+};
+function PokedexFooter({ controls, className, display = 'controls', ...props }: PokedexFooterProps) {
+    return (
+        <div {...props} data-display={display} className={cn("pokedex-footer group data-[display=hidden]:hidden", className)}>
+            <div className="pokedex-footer-controls group-data-[display=controls]:block text-white">
+            { controls?.map(control =>
+                <PokedexTypography.XS asChild key={control.label}>
+                    <div className="control">
+                    { control.buttons.map(button => 
+                        <span className="uppercase w-auto" key={`${control.label}-${button}`}>{ button }</span>
+                    )}  
+                        <Separator orientation="vertical" className="mx-[1cqw] text-white w-4 bg-white" />
+                        <span>{ control.label }</span>
+                    </div>
+                </PokedexTypography.XS>
+            )}
             </div>
         </div>
     );

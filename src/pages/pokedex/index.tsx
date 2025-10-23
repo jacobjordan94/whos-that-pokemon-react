@@ -1,12 +1,13 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
-import { PokedexPageBase } from "@/layouts/pokedex-layout";
+import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import { ArrowBigLeft, ArrowBigRight, Cog, Dog, Home } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useOutletContext } from "react-router";
 
 export default function PokedexIndex() {
 
+    const { setFooterControls, setFooterDisplay } = useOutletContext<PokedexOutletContext>();
     const [ api, setApi ] = useState<CarouselApi>();
     const { registerHandler } = usePokedexButtons();
     const navigate = useNavigate();
@@ -16,6 +17,15 @@ export default function PokedexIndex() {
         { name: 'Pokemon', route: '/pokemon/pikachu', icon: Dog },
         { name: 'Settings', route: '/settings', icon: Cog }
     ];
+
+    useEffect(() => {
+        if(!setFooterControls  || !setFooterDisplay) return;
+        setFooterControls([
+            { label: 'navigate', buttons: ['left', 'right'] }, 
+            { label: 'select', buttons: ['a'] }, 
+        ]);
+        setFooterDisplay('controls');
+    }, [ setFooterControls, setFooterDisplay ]);
 
     useEffect(() => {
         if(!registerHandler || !api) return;

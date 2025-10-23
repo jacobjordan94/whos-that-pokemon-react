@@ -21,6 +21,8 @@ const buttonVariants = cva(
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
         dpad: "gap-0 rounded-none bg-neutral-600! cursor-pointer hover:bg-neutral-500!",
+        pokedexPrimary: 'rounded-full bg-neutral-600! cursor-pointer hover:bg-neutral-500! text-white/10 font-bold',
+        "start/select": "rounded-l-full rounded-r-full bg-neutral-600"
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

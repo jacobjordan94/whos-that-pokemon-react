@@ -11,9 +11,10 @@ import { PokedexButtonProvider, usePokedexButtons } from "@/contexts/pokedex-but
 import { ErrorBoundary } from "@/components/error-boundary";
 import type { Pokemon } from "@/types/Pokemon";
 import { Separator } from "@/components/ui/separator";
+import { getIcon } from "@/components/pokedex-icons";
 
-type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
-type PokedexControls = PokedexControl[];
+export type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
+export type PokedexControls = PokedexControl[];
 
 export default function PokedexLayout() {
 
@@ -60,26 +61,32 @@ function PokedexHeader() {
     );
 }
 
-// WIP
 type PokedexFooterProps = ComponentProps<'div'> & {
     controls?: PokedexControls;
     display: 'hidden' | 'controls';
 };
 function PokedexFooter({ controls, className, display = 'controls', ...props }: PokedexFooterProps) {
+    const Controls = () => controls?.map(control => {
+        const Icon = getIcon(control);
+        return (
+            <PokedexTypography.XS2 asChild key={control.label}>
+                <div className="control inline-flex space-x-[1cqw] ps-[1cqw] py-[0.5cqw]">
+                { !Icon && control.buttons.map(button => {
+                    return <span className="uppercase w-auto" key={`${control.label}-${button}`}>{ button }</span>
+                })}
+                { Icon &&
+                    <Icon className="size-4" />
+                }
+                    <span className="capitalize">{ control.label }</span>
+                    <Separator orientation="vertical" className="text-white bg-white" />
+                </div>
+            </PokedexTypography.XS2>
+        ); 
+    });
     return (
-        <div {...props} data-display={display} className={cn("pokedex-footer group data-[display=hidden]:hidden", className)}>
-            <div className="pokedex-footer-controls group-data-[display=controls]:block text-white">
-            { controls?.map(control =>
-                <PokedexTypography.XS asChild key={control.label}>
-                    <div className="control">
-                    { control.buttons.map(button => 
-                        <span className="uppercase w-auto" key={`${control.label}-${button}`}>{ button }</span>
-                    )}  
-                        <Separator orientation="vertical" className="mx-[1cqw] text-white w-4 bg-white" />
-                        <span>{ control.label }</span>
-                    </div>
-                </PokedexTypography.XS>
-            )}
+        <div {...props} data-display={display} className={cn("pokedex-footer group data-[display=hidden]:hidden border-t-1 border-white opacity-75", className)}>
+            <div className="pokedex-footer-controls hidden group-data-[display=controls]:flex text-white">
+                <Controls />
             </div>
         </div>
     );

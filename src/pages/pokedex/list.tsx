@@ -1,6 +1,7 @@
 import PokeImage from "@/components/poke-image";
 import { PKDXUI } from "@/components/pokedex-icons";
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
+import { PokemonId } from "@/components/pokemon-id";
 import PokemonNameFormatted from "@/components/pokemon-name";
 import { Item, ItemContent } from "@/components/ui/item";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
@@ -151,6 +152,13 @@ function PokeListPreview({ currentPokemon }: PokeListPreviewProps) {
                     <PokeImage sprites={pokemon?.sprites} variant="official-artwork" className="size-full object-contain" />
                     <span className="absolute -translate-y-[2.5cqh] text-center">
                         <PokemonNameFormatted>{ pokemon.name }</PokemonNameFormatted>
+                    </span>
+                    <span className="absolute top-[0cqw] right-[0cqw] p-[1cqw] border-b-1 border-l-1 border-white">
+                        <PokedexTypography.XS>
+                            <PokemonId>
+                                { pokemon.id }
+                            </PokemonId>
+                        </PokedexTypography.XS>
                     </span>
                 </>
             }

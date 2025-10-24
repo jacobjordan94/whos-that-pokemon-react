@@ -1,14 +1,14 @@
 import { useNavigate, useOutletContext } from "react-router";
 import { useEffect, useMemo } from "react";
-import Image from "@/components/Image";
 import { Skeleton } from "@/components/ui/skeleton";
 import PokemonNameFormatted from "@/components/pokemon-name";
-import { PokedexPageBase } from "@/layouts/pokedex-layout";
+import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
+import PokeImage from "@/components/poke-image";
 
 
 export default function PokedexPage({ pokeList }: any) {
-    const { pokemon } = useOutletContext<any>();
+    const { pokemon } = useOutletContext<PokedexOutletContext>();
     const { registerHandler } = usePokedexButtons();
     const navigate = useNavigate();
 
@@ -45,8 +45,8 @@ export default function PokedexPage({ pokeList }: any) {
     if(!pokemon) return <Skeleton className="size-full" />
     return (
         <PokedexPageBase name="home" className="flex flex-col items-stretch text-white">
-            <div className="image-wrap flex-grow flex justify-center">
-                <Image className="[image-rendering:pixelated]" src={pokemon.sprites.front_default} />
+            <div className="image-wrap flex justify-center w-[33cqw] m-auto">
+                <PokeImage className="aspect-square w-full" variant="home" sprites={pokemon.sprites} />
             </div>
             <div className="info text-center pb-[3%] text-[1vw]">
                 <PokemonNameFormatted>

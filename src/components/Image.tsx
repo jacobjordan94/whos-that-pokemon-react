@@ -1,5 +1,6 @@
 import useImage from '@/hooks/Image';
 import type React from 'react';
+import { Spinner } from './ui/spinner';
 
 type ImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
     fallback?: string;
@@ -7,15 +8,15 @@ type ImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
 };
 
 export default function Image({ src = "", fallback, alt = "", loader, ...props }: ImageProps) {
-    const img = useImage(src, fallback);
+    const { image: img, loading } = useImage(src, fallback);
 
-    if (!img) return loader || <Loader />;
+    if (loading || !img) return loader || <Loader />;
+    
     const imageAttributes = attributesToObject(img.attributes);
-
     return <img src={img.src} alt={alt} {...props} {...imageAttributes} />;
 }
 
-const Loader = () => <span role="status" aria-live="polite">Loading image...</span>;
+const Loader = () => <Spinner role="status" aria-live="polite"/>
 
 function attributesToObject(attributes: NamedNodeMap): Record<string, string> {
     const ATTRIBUTE_MAP: Record<string, string> = {

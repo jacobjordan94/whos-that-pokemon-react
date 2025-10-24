@@ -12,6 +12,57 @@ export type PokemonAbility = {
 };
 
 // Sprite types
+type SpriteSet = {
+    back_default: string | null;
+    back_female: string | null;
+    back_shiny: string | null;
+    back_shiny_female: string | null;
+    front_default: string | null;
+    front_female: string | null;
+    front_shiny: string | null;
+    front_shiny_female: string | null;
+};
+
+type GenerationISprites = {
+    back_default: string | null;
+    back_gray: string | null;
+    back_transparent: string | null;
+    front_default: string | null;
+    front_gray: string | null;
+    front_transparent: string | null;
+};
+
+type GenerationIICrystalSprites = {
+    back_default: string | null;
+    back_shiny: string | null;
+    back_shiny_transparent: string | null;
+    back_transparent: string | null;
+    front_default: string | null;
+    front_shiny: string | null;
+    front_shiny_transparent: string | null;
+    front_transparent: string | null;
+};
+
+type GenerationIISprites = {
+    back_default: string | null;
+    back_shiny: string | null;
+    front_default: string | null;
+    front_shiny: string | null;
+    front_transparent: string | null;
+};
+
+type GenerationIIISprites = {
+    back_default: string | null;
+    back_shiny: string | null;
+    front_default: string | null;
+    front_shiny: string | null;
+};
+
+type GenerationVIIIconSprites = {
+    front_default: string | null;
+    front_female: string | null;
+};
+
 export type PokemonSprites = {
     back_default: string | null;
     back_female: string | null;
@@ -47,7 +98,61 @@ export type PokemonSprites = {
             front_shiny_female: string | null;
         };
     };
-    versions?: any; // Extensive nested structure, can be typed later if needed
+    versions?: {
+        'generation-i'?: {
+            'red-blue'?: GenerationISprites;
+            yellow?: GenerationISprites;
+        };
+        'generation-ii'?: {
+            crystal?: GenerationIICrystalSprites;
+            gold?: GenerationIISprites;
+            silver?: GenerationIISprites;
+        };
+        'generation-iii'?: {
+            emerald?: {
+                front_default: string | null;
+                front_shiny: string | null;
+            };
+            'firered-leafgreen'?: GenerationIIISprites;
+            'ruby-sapphire'?: GenerationIIISprites;
+        };
+        'generation-iv'?: {
+            'diamond-pearl'?: SpriteSet;
+            'heartgold-soulsilver'?: SpriteSet;
+            platinum?: SpriteSet;
+        };
+        'generation-v'?: {
+            'black-white'?: SpriteSet & {
+                animated?: SpriteSet;
+            };
+        };
+        'generation-vi'?: {
+            'omegaruby-alphasapphire'?: {
+                front_default: string | null;
+                front_female: string | null;
+                front_shiny: string | null;
+                front_shiny_female: string | null;
+            };
+            'x-y'?: {
+                front_default: string | null;
+                front_female: string | null;
+                front_shiny: string | null;
+                front_shiny_female: string | null;
+            };
+        };
+        'generation-vii'?: {
+            icons?: GenerationVIIIconSprites;
+            'ultra-sun-ultra-moon'?: {
+                front_default: string | null;
+                front_female: string | null;
+                front_shiny: string | null;
+                front_shiny_female: string | null;
+            };
+        };
+        'generation-viii'?: {
+            icons?: GenerationVIIIconSprites;
+        };
+    };
 };
 
 // Stat types

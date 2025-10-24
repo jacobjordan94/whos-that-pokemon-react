@@ -30,12 +30,14 @@ export default function PokedexLayout({ pokeList }: PokedexLayoutProps) {
 
     return (
         <PokedexButtonProvider>
-            <div className="w-[70vw] portrait:h-screen m-[0_auto] landscape:h-full flex items-center justify-center portrait:p-[1%] portrait:m-[unset] portrait:w-full">
+            <div className="w-[80vw] portrait:h-screen m-[0_auto] landscape:h-full flex items-center justify-center portrait:p-[1%] portrait:m-[unset] portrait:w-full">
                 <Pokedex className="w-full portrait:h-full drop-shadow-black/50 drop-shadow-2xl">
-                    <PokedexScreen>
+                    <PokedexScreen className="text-shadow-xs text-shadow-black">
                         <ErrorBoundary fallback={({ error, reset }) => <ErrorScreen error={error} handleReset={reset} />}>
                             <PokedexHeader />
-                            <Outlet context={outletContext} />
+                            <div className="flex-1 overflow-auto">
+                                <Outlet context={outletContext} />
+                            </div>
                             <PokedexFooter display={ footerDisplay } controls={footerControls} />
                         </ErrorBoundary>
                     </PokedexScreen>
@@ -54,7 +56,7 @@ export type PokedexOutletContext = {
 
 function PokedexHeader() {
     return (
-        <div className="flex justify-between items-center opacity-75">
+        <div className="flex justify-between items-center opacity-75 border-b-1">
             <PokedexTypography.XS>
                 <TimeDate />
             </PokedexTypography.XS>
@@ -68,8 +70,9 @@ function PokedexHeader() {
 type PokedexFooterProps = ComponentProps<'div'> & {
     controls?: PokedexControls;
     display: 'hidden' | 'controls';
+    controlSeparators?: boolean;
 };
-function PokedexFooter({ controls, className, display = 'controls', ...props }: PokedexFooterProps) {
+function PokedexFooter({ controls, className, display = 'controls', controlSeparators = false, ...props }: PokedexFooterProps) {
     const Controls = () => controls?.map(control => {
         const Icon = getIcon(control);
         return (
@@ -79,17 +82,17 @@ function PokedexFooter({ controls, className, display = 'controls', ...props }: 
                     return <span className="uppercase w-auto" key={`${control.label}-${button}`}>{ button }</span>
                 })}
                 { Icon &&
-                    <Icon className="size-4" />
+                    <Icon className="size-4 h-full" />
                 }
-                    <span className="capitalize">{ control.label }</span>
-                    <Separator orientation="vertical" className="text-white bg-white" />
+                    <span className="capitalize my-auto">{ control.label }</span>
+                    { controlSeparators && <Separator orientation="vertical" className="text-white bg-white" /> }
                 </div>
             </PokedexTypography.XS2>
         ); 
     });
     return (
-        <div {...props} data-display={display} className={cn("pokedex-footer group data-[display=hidden]:hidden border-t-1 border-white opacity-75", className)}>
-            <div className="pokedex-footer-controls hidden group-data-[display=controls]:flex text-white">
+        <div {...props} data-display={display} className={cn("pokedex-footer group data-[display=hidden]:hidden border-t-1 border-white opacity-75 py-[0.1cqh]", className)}>
+            <div className="pokedex-footer-controls hidden group-data-[display=controls]:flex justify-evenly text-white">
                 <Controls />
             </div>
         </div>
@@ -177,7 +180,7 @@ export function PokedexPageBase({ children, className, name, layout = 'default',
     return (
         <main 
             {...props} data-name={name} data-layout={layout} 
-            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none text-white`, className)}
+            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none text-white size-full`, className)}
         >
             { children }
         </main>

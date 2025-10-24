@@ -63,7 +63,10 @@ export default function PokedexListPage({  }) {
                     const prevPage = page - 1;
                     if(prevPage > 0) {
                         setPage(prevPage)
-                        setCurrentPokemon((prevPage - 1) * limit);
+                        setCurrentPokemon(((prevPage) * limit) - 1);
+                    } else {
+                        setPage(totalPages);
+                        setCurrentPokemon(pokeList.results.length - 1);
                     }
                 }; return;
                 
@@ -72,6 +75,9 @@ export default function PokedexListPage({  }) {
                     if(nextPage <= totalPages) {
                         setPage(nextPage);
                         setCurrentPokemon((nextPage - 1) * limit)
+                    } else {
+                        setPage(1);
+                        setCurrentPokemon(0);
                     }
                 }; return;
             }

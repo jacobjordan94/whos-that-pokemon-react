@@ -16,14 +16,14 @@ import { getIcon } from "@/components/pokedex-icons";
 export type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
 export type PokedexControls = PokedexControl[];
 
-export default function PokedexLayout() {
+export default function PokedexLayout({ pokeList }: any) {
 
     const { pokemonID } = useParams();
     const { data: pokemon } = usePokemon(pokemonID);
     const [ footerDisplay, setFooterDisplay ] = useState<'hidden' | 'controls'>('controls');
     const [ footerControls, setFooterControls ] = useState<PokedexControls>();
 
-    const outletContext: PokedexOutletContext = { pokemon, setFooterDisplay, setFooterControls };
+    const outletContext: PokedexOutletContext = { pokemon, setFooterDisplay, setFooterControls, pokeList };
 
     return (
         <PokedexButtonProvider>
@@ -45,7 +45,8 @@ export default function PokedexLayout() {
 export type PokedexOutletContext = {
     pokemon?: Pokemon | undefined | null;
     setFooterDisplay: (value: 'hidden' | 'controls') => void;
-    setFooterControls: (value: PokedexControls) => void ;
+    setFooterControls: (value: PokedexControls) => void;
+    pokeList: any;
 };
 
 function PokedexHeader() {

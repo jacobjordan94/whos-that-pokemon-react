@@ -11,6 +11,7 @@ import Header from './components/header/header.js';
 import PokedexIndex from './pages/pokedex/index.js';
 import NotFoundPokedexPage from './pages/pokedex/not-found.js';
 import PokedexTestPage from './pages/pokedex/test.js';
+import PokedexListPage from './pages/pokedex/list.js';
 
 function App() {
 
@@ -45,11 +46,12 @@ function App() {
                 <Route path="palette/:pokemonID" element={ <PalettePage /> } />
                 <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
               </Route>
-              <Route path='pokedex' element={<PokedexLayout />} >
+              <Route path='pokedex' element={<PokedexLayout pokeList={pokeList} />} >
                 <Route index element={<PokedexIndex />} />
-                <Route path="pokemon/:pokemonID" element={ <PokedexPage pokeList={pokeList} /> } />
+                <Route path="pokemon/:pokemonID" element={ <PokedexPage /> } />
                 <Route path='test' element={ <PokedexTestPage /> } />
                 <Route path="*" element={ <NotFoundPokedexPage /> } />
+                <Route path="list" element={<PokedexListPage />} />
               </Route>
             </Routes>
           </div>

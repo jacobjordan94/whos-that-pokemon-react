@@ -7,8 +7,8 @@ import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import PokeImage from "@/components/poke-image";
 
 
-export default function PokedexPage({ pokeList }: any) {
-    const { pokemon } = useOutletContext<PokedexOutletContext>();
+export default function PokedexPage() {
+    const { pokemon, pokeList } = useOutletContext<PokedexOutletContext>();
     const { registerHandler } = usePokedexButtons();
     const navigate = useNavigate();
 

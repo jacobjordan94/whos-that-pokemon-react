@@ -1,17 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
-import GameLayout from './layouts/GameLayout.js';
-import HomePage from './pages/home/Home.js';
 import usePokeList from './hooks/PokeList.js';
-import PalettePage from './pages/palette/Palette.js';
-import HoverPalette from './pages/hover-palette/HoverPalette.js';
 import PokedexPage from './pages/pokedex/Pokedex.js';
-import PokemonSelectorLayout from './layouts/PokemonSelectorLayout.js';
 import PokedexLayout from './layouts/pokedex-layout.js';
-import Header from './components/header/header.js';
 import PokedexIndex from './pages/pokedex/index.js';
 import NotFoundPokedexPage from './pages/pokedex/not-found.js';
 import PokedexTestPage from './pages/pokedex/test.js';
 import PokedexListPage from './pages/pokedex/list.js';
+import PokemonIndex from './pages/pokedex/pokemon/index.js';
 
 function App() {
 
@@ -39,19 +34,15 @@ function App() {
           {/* <Header /> */}
           <div className="flex-1 overflow-auto">
             <Routes>
-              <Route element={ <GameLayout /> }>
-                <Route index element={ <HomePage pokeList={pokeList} /> } />
-              </Route>
-              <Route element={ <PokemonSelectorLayout pokeList={pokeList} /> }>
-                <Route path="palette/:pokemonID" element={ <PalettePage /> } />
-                <Route path="hover-palette/:pokemonID" element={ <HoverPalette /> } />
-              </Route>
-              <Route path='pokedex' element={<PokedexLayout pokeList={pokeList} />} >
+              <Route element={<PokedexLayout pokeList={pokeList} />} >
                 <Route index element={<PokedexIndex />} />
-                <Route path="pokemon/:pokemonID" element={ <PokedexPage /> } />
+                <Route path="pokemon">
+                  <Route index element={ <PokemonIndex /> } />
+                  <Route path="detail/:pokemonID" element={ <PokedexPage /> } />
+                  <Route path="list" element={<PokedexListPage />} />
+                </Route>
                 <Route path='test' element={ <PokedexTestPage /> } />
                 <Route path="*" element={ <NotFoundPokedexPage /> } />
-                <Route path="list" element={<PokedexListPage />} />
               </Route>
             </Routes>
           </div>

@@ -14,7 +14,7 @@ export default function PokedexIndex() {
     
     const navItems = [
         { name: 'Home', route: '/', icon: Home },
-        { name: 'Pokemon', route: '/pokemon/pikachu', icon: Dog },
+        { name: 'Pokemon', route: '/pokemon', icon: Dog },
         { name: 'Settings', route: '/settings', icon: Cog }
     ];
 
@@ -36,7 +36,7 @@ export default function PokedexIndex() {
                 case 'a': {
                     const i = api?.selectedScrollSnap();
                     const route = navItems[i].route;
-                    navigate('/pokedex' + route);
+                    navigate(route);
                     break;
                 }
             }

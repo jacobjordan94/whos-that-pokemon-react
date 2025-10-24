@@ -1,11 +1,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import usePokeList from './hooks/PokeList.js';
-import PokedexPage from './pages/pokedex/Pokedex.js';
+import PokedexPage from './pages/pokedex/pokemon/Pokedex.js';
 import PokedexLayout from './layouts/pokedex-layout.js';
 import PokedexIndex from './pages/pokedex/index.js';
 import NotFoundPokedexPage from './pages/pokedex/not-found.js';
 import PokedexTestPage from './pages/pokedex/test.js';
-import PokedexListPage from './pages/pokedex/list.js';
+import PokedexListPage from './pages/pokedex/pokemon/list.js';
 import PokemonIndex from './pages/pokedex/pokemon/index.js';
 
 function App() {

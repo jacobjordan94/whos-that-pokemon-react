@@ -1,9 +1,13 @@
 import { Button } from "@/components/ui/button";
 import usePokemon from "@/hooks/Pokemon";
-import { useEffect, useState } from "react";
+import type { PokemonListResponse } from "@/types/Pokemon";
+import { useEffect, useState, type ComponentProps } from "react";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 
-export default function PokemonSelectorLayout({ pokeList }: any) {
+type PokemonSelectorLayoutProps = ComponentProps<'div'> & {
+    pokeList: PokemonListResponse;
+};
+export default function PokemonSelectorLayout({ pokeList }: PokemonSelectorLayoutProps) {
     const { pokemonID } = useParams();
     const { data: pokemon } = usePokemon(pokemonID);
 
@@ -22,7 +26,7 @@ export default function PokemonSelectorLayout({ pokeList }: any) {
     );
 }
 
-type NavButtonProps = { direction: 'prev' | 'next', pokemon: any, pokeList: any, className?: string};
+type NavButtonProps = { direction: 'prev' | 'next', pokemon: any, pokeList: PokemonListResponse, className?: string};
 function NavButton({ pokemon, pokeList, direction, className = '' }: NavButtonProps) {
     const [link, setLink] = useState<string | undefined>();
     const navigate = useNavigate();

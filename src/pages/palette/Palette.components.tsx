@@ -2,12 +2,13 @@ import AppImage from "@/components/Image";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { cn, rgbToHex } from "@/lib/utils";
+import type { PokemonListResponse } from "@/types/Pokemon";
 import { AspectRatio } from "@radix-ui/react-aspect-ratio";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@radix-ui/react-select";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from 'react-router';
 
-type PaletteContext = { pokemon: any, currentImage: string, loadingColors: boolean, currentColors: number[][], hasError: boolean, pokeList: any };
+type PaletteContext = { pokemon: any, currentImage: string, loadingColors: boolean, currentColors: number[][], hasError: boolean, pokeList: PokemonListResponse };
 const Context = createContext<Partial<PaletteContext>>({});
 
 function Color({ ...props }) {

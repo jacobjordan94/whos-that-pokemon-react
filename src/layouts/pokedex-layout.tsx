@@ -9,14 +9,17 @@ import { cn } from "@/lib/utils";
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
 import { PokedexButtonProvider, usePokedexButtons } from "@/contexts/pokedex-buttons";
 import { ErrorBoundary } from "@/components/error-boundary";
-import type { Pokemon } from "@/types/Pokemon";
+import type { Pokemon, PokemonListResponse } from "@/types/Pokemon";
 import { Separator } from "@/components/ui/separator";
 import { getIcon } from "@/components/pokedex-icons";
 
 export type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
 export type PokedexControls = PokedexControl[];
 
-export default function PokedexLayout({ pokeList }: any) {
+type PokedexLayoutProps = ComponentProps<'div'> & {
+    pokeList: PokemonListResponse,
+};
+export default function PokedexLayout({ pokeList }: PokedexLayoutProps) {
 
     const { pokemonID } = useParams();
     const { data: pokemon } = usePokemon(pokemonID);
@@ -46,7 +49,7 @@ export type PokedexOutletContext = {
     pokemon?: Pokemon | undefined | null;
     setFooterDisplay: (value: 'hidden' | 'controls') => void;
     setFooterControls: (value: PokedexControls) => void;
-    pokeList: any;
+    pokeList: PokemonListResponse;
 };
 
 function PokedexHeader() {

@@ -11,6 +11,7 @@ import {
     Minus,
     MoveHorizontal,
     MoveVertical,
+    Hourglass,
 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -43,7 +44,8 @@ export const PKDXUI = {
     Right: ArrowBigRight,
     LeftRight: MoveHorizontal,
     UpDown: MoveVertical,
-    A, B, ASmall, BSmall
+    A, B, ASmall, BSmall,
+    Loading: Hourglass,
 };
 
 export function getIcon(control: PokedexControl) {

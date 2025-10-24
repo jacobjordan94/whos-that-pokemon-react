@@ -36,7 +36,7 @@ function App() {
       />
       <div className="relative z-10 flex flex-col h-full">
         <BrowserRouter>
-          <Header />
+          {/* <Header /> */}
           <div className="flex-1 overflow-auto">
             <Routes>
               <Route element={ <GameLayout /> }>

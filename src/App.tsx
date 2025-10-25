@@ -7,6 +7,7 @@ import NotFoundPokedexPage from './pages/pokedex/not-found.js';
 import PokedexTestPage from './pages/pokedex/test.js';
 import PokedexListPage from './pages/pokedex/pokemon/list.js';
 import PokemonIndex from './pages/pokedex/pokemon/index.js';
+import PokedexGridPage from './pages/pokedex/pokemon/grid.js';
 
 function App() {
 
@@ -40,6 +41,7 @@ function App() {
                   <Route index element={ <PokemonIndex /> } />
                   <Route path="detail/:pokemonID" element={ <PokedexPage /> } />
                   <Route path="list" element={<PokedexListPage />} />
+                  <Route path="grid" element={ <PokedexGridPage /> } />
                 </Route>
                 <Route path='test' element={ <PokedexTestPage /> } />
                 <Route path="*" element={ <NotFoundPokedexPage /> } />

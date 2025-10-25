@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps } from "react";
+import { Children, useEffect, useMemo, useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
@@ -10,53 +10,108 @@ type PokedexGridLayoutProps = ComponentProps<'div'> & {
     asChild?: boolean;
     setCurrent?: (val: number) => void;
     onChoose?: (val: number) => void;
+    direction?: 'horizontal' | 'vertical';
 };
-export default function PokedexGridLayout({ rows = 2, cols = 2, setCurrent, onChoose, asChild, className, ...props }: PokedexGridLayoutProps) {
+export default function PokedexGridLayout({ 
+    rows = 2, cols = 2, 
+    setCurrent, onChoose, 
+    asChild, className, children, 
+    direction = 'horizontal', ...props 
+}: PokedexGridLayoutProps) {
+
     const Comp = asChild ? Slot : 'div';
-    
     const { registerHandler } = usePokedexButtons();
     const [ currentRow, setCurrentRow] = useState(0);    
     const [ currentCol, setCurrentCol ] = useState(0);
+    const [ page, setPage ] = useState(1);
+
+    const limit = useMemo(() => (+rows * +cols), [ rows, cols ]);
+    const range = useMemo(() => ({
+        start: (page - 1) * limit,
+        end: page * limit,
+    }), [ page, limit ]);
+    const visibleChildren = useMemo(() => {
+        return Children.toArray(children).slice(range.start, range.end);
+    }, [ range, children ])
+    const totalPages = useMemo(() => Math.ceil(Children.toArray(children).length / limit), [ children, limit ]);
 
     const navigate = useNavigate();
 
     useEffect(() => {
         if(!registerHandler) return;
         registerHandler(button => {
+            const pageOffset = (page - 1) * limit;
+
             switch(button) {
                 case 'left': {
                     const prevCol = currentCol - 1;
                     if(prevCol >= 0) {
                         setCurrentCol(prevCol);
-                        setCurrent && setCurrent(currentRow * +cols + prevCol);
+                        setCurrent && setCurrent(pageOffset + currentRow * +cols + prevCol);
+                    } else if(direction === 'horizontal') {
+                        // Go to previous page
+                        const prevPage = page - 1;
+                        if(prevPage >= 1) {
+                            setPage(prevPage);
+                            setCurrentCol(+cols - 1);
+                            setCurrentRow(0);
+                            setCurrent && setCurrent((prevPage - 1) * limit + (+cols - 1));
+                        }
                     }
                 }; break;
                 case 'right': {
                     const nextCol = currentCol + 1;
                     if(nextCol < +cols) {
                         setCurrentCol(nextCol);
-                        setCurrent && setCurrent(currentRow * +cols + nextCol);
+                        setCurrent && setCurrent(pageOffset + currentRow * +cols + nextCol);
+                    } else if(direction === 'horizontal') {
+                        // Go to next page
+                        const nextPage = page + 1;
+                        if(nextPage <= totalPages) {
+                            setPage(nextPage);
+                            setCurrentCol(0);
+                            setCurrentRow(0);
+                            setCurrent && setCurrent((nextPage - 1) * limit);
+                        }
                     }
                 } break;
                 case 'up': {
                     const prevRow = currentRow - 1;
                     if(prevRow >= 0) {
                         setCurrentRow(prevRow);
-                        setCurrent && setCurrent(prevRow * +cols + currentCol);
+                        setCurrent && setCurrent(pageOffset + prevRow * +cols + currentCol);
+                    } else if(direction === 'vertical') {
+                        // Go to previous page
+                        const prevPage = page - 1;
+                        if(prevPage >= 1) {
+                            setPage(prevPage);
+                            setCurrentRow(+rows - 1);
+                            setCurrentCol(0);
+                            setCurrent && setCurrent((prevPage - 1) * limit + (+rows - 1) * +cols);
+                        }
                     }
                 } break;
                 case 'down': {
                     const nextRow = currentRow + 1;
                     if(nextRow < +rows) {
                         setCurrentRow(nextRow);
-                        setCurrent && setCurrent(nextRow * +cols + currentCol);
+                        setCurrent && setCurrent(pageOffset + nextRow * +cols + currentCol);
+                    } else if(direction === 'vertical') {
+                        // Go to next page
+                        const nextPage = page + 1;
+                        if(nextPage <= totalPages) {
+                            setPage(nextPage);
+                            setCurrentRow(0);
+                            setCurrentCol(0);
+                            setCurrent && setCurrent((nextPage - 1) * limit);
+                        }
                     }
                 } break;
-                case 'a': onChoose && onChoose(currentRow * +cols + currentCol); break;
+                case 'a': onChoose && onChoose(pageOffset + currentRow * +cols + currentCol); break;
                 case 'b': navigate('..'); break;
             }
         });
-    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent ]);
+    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent, direction, page, limit, totalPages ]);
 
     return (
         <Comp {...props} 
@@ -68,6 +123,8 @@ export default function PokedexGridLayout({ rows = 2, cols = 2, setCurrent, onCh
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
                 gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
             }}
-        />
+        >
+        { asChild ? children : visibleChildren }
+        </Comp>
     );
 }

@@ -33,7 +33,7 @@ export default function PokedexGridPage({}) {
 
     return (
         <PokedexGridLayout rows="3" cols="5" asChild setCurrent={setCurrent} onChoose={index => onChoose(index)}>
-            <PokedexPageBase name="pokemon-grid">
+            <PokedexPageBase name="pokemon-grid max-w-[85cqw] m-auto">
             {   pokeList.results.slice(range.start, range.end).map((pl, i) => 
                     <PokemonGridItem key={pl.name} pokemonName={pl.name} selected={current === i} />
             )}

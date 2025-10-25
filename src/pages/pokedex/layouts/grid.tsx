@@ -11,12 +11,14 @@ type PokedexGridLayoutProps = ComponentProps<'div'> & {
     setCurrent?: (val: number) => void;
     onChoose?: (val: number) => void;
     direction?: 'horizontal' | 'vertical';
+    loop?: boolean;
 };
 export default function PokedexGridLayout({ 
     rows = 2, cols = 2, 
     setCurrent, onChoose, 
     asChild, className, children, 
-    direction = 'horizontal', ...props 
+    direction = 'horizontal', loop = true,
+    ...props 
 }: PokedexGridLayoutProps) {
 
     const Comp = asChild ? Slot : 'div';
@@ -56,6 +58,12 @@ export default function PokedexGridLayout({
                             setCurrentCol(+cols - 1);
                             setCurrentRow(0);
                             setCurrent && setCurrent((prevPage - 1) * limit + (+cols - 1));
+                        } else if(loop) {
+                            // Go to last page
+                            setPage(totalPages);
+                            setCurrentCol(+cols - 1);
+                            setCurrentRow(0);
+                            setCurrent && setCurrent((totalPages - 1) * limit + (+cols - 1));
                         }
                     }
                 }; break;
@@ -72,6 +80,12 @@ export default function PokedexGridLayout({
                             setCurrentCol(0);
                             setCurrentRow(0);
                             setCurrent && setCurrent((nextPage - 1) * limit);
+                        } else if(loop) {
+                            // Go to first page
+                            setPage(1);
+                            setCurrentCol(0);
+                            setCurrentRow(0);
+                            setCurrent && setCurrent(0);
                         }
                     }
                 } break;
@@ -88,6 +102,12 @@ export default function PokedexGridLayout({
                             setCurrentRow(+rows - 1);
                             setCurrentCol(0);
                             setCurrent && setCurrent((prevPage - 1) * limit + (+rows - 1) * +cols);
+                        } else if(loop) {
+                            // Go to last page
+                            setPage(totalPages);
+                            setCurrentRow(+rows - 1);
+                            setCurrentCol(0);
+                            setCurrent && setCurrent((totalPages - 1) * limit + (+rows - 1) * +cols);
                         }
                     }
                 } break;
@@ -104,6 +124,12 @@ export default function PokedexGridLayout({
                             setCurrentRow(0);
                             setCurrentCol(0);
                             setCurrent && setCurrent((nextPage - 1) * limit);
+                        } else if(loop) {
+                            // Go to first page
+                            setPage(1);
+                            setCurrentRow(0);
+                            setCurrentCol(0);
+                            setCurrent && setCurrent(0);
                         }
                     }
                 } break;
@@ -111,7 +137,7 @@ export default function PokedexGridLayout({
                 case 'b': navigate('..'); break;
             }
         });
-    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent, direction, page, limit, totalPages ]);
+    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent, direction, page, limit, totalPages, loop, navigate ]);
 
     return (
         <Comp {...props} 

@@ -12,7 +12,7 @@ export default function PokemonIndex({}) {
 
     return (
         <PokedexPageBase name="pokemon-index">
-            <PokedexNavLayout variant="grid" navItems={navItems} />
+            <PokedexNavLayout variant="grid" navItems={navItems} className="size-full" />
         </PokedexPageBase>
     );
 }

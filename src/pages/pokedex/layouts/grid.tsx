@@ -61,7 +61,7 @@ export default function PokedexGridLayout({ rows = 2, cols = 2, setCurrent, onCh
     return (
         <Comp {...props} 
             className={cn(
-                "pokedex-grid-layout grid size-full", 
+                "pokedex-grid-layout grid", 
                 className,
             )}
             style={{

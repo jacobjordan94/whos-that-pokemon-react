@@ -1,5 +1,5 @@
 import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
-import { useOutletContext } from "react-router";
+import { useNavigate, useOutletContext } from "react-router";
 import PokedexGridLayout from "../layouts/grid";
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import usePokemon from "@/hooks/Pokemon";
@@ -12,13 +12,18 @@ export default function PokedexGridPage({}) {
     const [ current, setCurrent ] = useState(0);
     const limit = 15;
     const totalPages = Math.ceil(pokeList.results.length / limit);
+    const navigate = useNavigate();
 
     const range = useMemo(() => {
         return ({
             start: (page - 1) * limit,
             end: page * limit,
         });
-    }, []);
+    }, [ page, limit ]);
+
+    function onChoose(index: number) {
+        navigate('../detail/' + pokeList.results[index].name);
+    }
 
     useEffect(() => {
         if(!setFooterControls || !setFooterDisplay) return;
@@ -27,7 +32,7 @@ export default function PokedexGridPage({}) {
     }, [ setFooterControls, setFooterDisplay ]);
 
     return (
-        <PokedexGridLayout rows="3" cols="5" asChild setCurrent={setCurrent}>
+        <PokedexGridLayout rows="3" cols="5" asChild setCurrent={setCurrent} onChoose={index => onChoose(index)}>
             <PokedexPageBase name="pokemon-grid">
             {   pokeList.results.slice(range.start, range.end).map((pl, i) => 
                     <PokemonGridItem key={pl.name} pokemonName={pl.name} selected={current === i} />

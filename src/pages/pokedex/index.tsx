@@ -1,9 +1,10 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
-import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
+import { type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import { ArrowBigLeft, ArrowBigRight, Cog, Dog, Home } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router";
+import PokedexPageBase from "./page-base";
 
 export default function PokedexIndex() {
 

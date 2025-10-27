@@ -6,10 +6,11 @@ import PokemonNameFormatted from "@/components/pokemon-name";
 import { Item, ItemContent } from "@/components/ui/item";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import usePokemon from "@/hooks/Pokemon";
-import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
+import { type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import type { NamedAPIResource, PokemonListResponse } from "@/types/Pokemon";
 import { useEffect, useState, type ComponentProps } from "react";
 import { useNavigate, useOutletContext } from "react-router";
+import PokedexPageBase from "../page-base";
 
 export default function PokedexListPage({  }) {
     const { pokeList, setFooterControls, setFooterDisplay } = useOutletContext<PokedexOutletContext>();

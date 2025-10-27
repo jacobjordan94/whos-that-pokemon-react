@@ -1,5 +1,5 @@
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
-import { PokedexPageBase } from "@/layouts/pokedex-layout";
+import PokedexPageBase from "./page-base";
 
 export default function PokedexTestPage({}) {
     return (

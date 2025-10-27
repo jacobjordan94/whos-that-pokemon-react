@@ -1,9 +1,9 @@
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
-import { PokedexPageBase } from "@/layouts/pokedex-layout";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
+import PokedexPageBase from "./page-base";
 
 export default function NotFoundPokedexPage() {
 

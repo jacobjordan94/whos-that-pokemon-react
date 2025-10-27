@@ -1,6 +1,6 @@
-import { PokedexPageBase } from "@/layouts/pokedex-layout";
 import { ChartGantt, Grid2X2, List, X } from "lucide-react";
 import PokedexNavLayout, { type PokedexNavItems } from "../layouts/nav/nav";
+import PokedexPageBase from "../page-base";
 
 export default function PokemonIndex({}) {
     const navItems: PokedexNavItems = [

@@ -12,6 +12,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import type { Pokemon, PokemonListResponse } from "@/types/Pokemon";
 import { Separator } from "@/components/ui/separator";
 import { getIcon } from "@/components/pokedex-icons";
+import PokedexPageBase from "@/pages/pokedex/page-base";
 
 export type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
 export type PokedexControls = PokedexControl[];
@@ -169,20 +170,5 @@ function ErrorScreen({ error, handleReset, ...props }: ErrorScreenProps) {
                 </PokedexTypography.XS2>
             </div>
         </PokedexPageBase>
-    );
-}
-
-type PokedexPageBaseProps = ComponentProps<'main'> & {
-    layout?: 'default';
-    name: string;
-};
-export function PokedexPageBase({ children, className, name, layout = 'default', ...props }: PokedexPageBaseProps) {
-    return (
-        <main 
-            {...props} data-name={name} data-layout={layout} 
-            className={cn(`pokedex-base-page pokedex-page-${name} flex-1 opacity-75 pointer-events-none text-white size-full`, className)}
-        >
-            { children }
-        </main>
     );
 }

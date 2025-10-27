@@ -1,10 +1,11 @@
-import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
+import { type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import { useNavigate, useOutletContext } from "react-router";
 import PokedexGridLayout from "../layouts/grid";
 import { useEffect, useState, type ComponentProps } from "react";
 import usePokemon from "@/hooks/Pokemon";
 import PokeImage from "@/components/poke-image";
 import { PKDXUI } from "@/components/pokedex-icons";
+import PokedexPageBase from "../page-base";
 
 export default function PokedexGridPage({}) {
     const { pokeList, setFooterControls, setFooterDisplay } = useOutletContext<PokedexOutletContext>();

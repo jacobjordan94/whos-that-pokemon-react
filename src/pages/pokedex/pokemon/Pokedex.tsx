@@ -2,9 +2,10 @@ import { useNavigate, useOutletContext } from "react-router";
 import { useEffect, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import PokemonNameFormatted from "@/components/pokemon-name";
-import { PokedexPageBase, type PokedexOutletContext } from "@/layouts/pokedex-layout";
+import { type PokedexOutletContext } from "@/layouts/pokedex-layout";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import PokeImage from "@/components/poke-image";
+import PokedexPageBase from "../page-base";
 
 
 export default function PokedexPage() {

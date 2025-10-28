@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import PokedexGridNavigation from "./nav-grid";
 import PokedexCarouselNavigation from "./nav-carousel";
+import type { ComponentProps } from "react";
 
 export type PokedexNavItem = {
     label: string;
@@ -9,7 +10,7 @@ export type PokedexNavItem = {
 };
 export type PokedexNavItems = PokedexNavItem[];
 
-type NavLayoutProps = {
+type NavLayoutProps = ComponentProps<typeof PokedexGridNavigation | typeof PokedexCarouselNavigation> & {
     variant: 'grid' | 'carousel',
     navItems: PokedexNavItems;
     className?: string;

@@ -79,7 +79,7 @@ function Selector({ current, children, orientation, setCurrent, className }: Sel
     const { registerHandler } = usePokedexButtons();
     useEffect(() => {
         if(!registerHandler) return;
-        registerHandler(button => {
+        const cleanup = registerHandler(button => {
             switch(button) {
                 case 'up': {
                     if(orientation !== 'vertical') return;
@@ -103,7 +103,8 @@ function Selector({ current, children, orientation, setCurrent, className }: Sel
                 }; break;
             }
         });
-    }, [ registerHandler, current, orientation ]);
+        return cleanup;
+    }, [ registerHandler, current, orientation, children, setCurrent ]);
 
     return (
         <div 

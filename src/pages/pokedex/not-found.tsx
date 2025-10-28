@@ -12,8 +12,9 @@ export default function NotFoundPokedexPage() {
 
     useEffect(() => {
         if(!registerHandler) return;
-        registerHandler(() => { nav('..') });
-    }, [ registerHandler ]);
+        const cleanup = registerHandler(() => { nav('..') });
+        return cleanup;
+    }, [ registerHandler, nav ]);
 
     return (
         <PokedexPageBase name="not-found" className="flex flex-col gap-[1.5cqh] justify-center items-center max-w-[50%] m-auto">

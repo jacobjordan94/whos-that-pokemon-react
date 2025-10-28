@@ -145,11 +145,12 @@ function ErrorScreen({ error, handleReset, ...props }: ErrorScreenProps) {
     const navigate = useNavigate();
     useEffect(() => {
         if(!registerHandler || !navigate) return;
-        registerHandler(() => {
+        const cleanup = registerHandler(() => {
             navigate('/pokedex');
             handleReset();
-        } );
-    }, [ registerHandler, navigate ]);
+        });
+        return cleanup;
+    }, [ registerHandler, navigate, handleReset ]);
 
     return (
         <PokedexPageBase {...props} name="error" className="size-full w-[70cqw] m-auto text-white py-[4cqw] flex flex-col items-stretch">

@@ -55,7 +55,8 @@ export default function PokedexGridLayout({
             buttonDirections = ['up', 'down', 'left', 'right'];
         }
         setFooterControls([{ label: 'navigate', buttons: buttonDirections }, { label: 'select', buttons: ['a'] }, { label: 'back', buttons: ['b'] }]);
-        registerHandler(button => {
+
+        const cleanup = registerHandler(button => {
             const pageOffset = (page - 1) * limit;
             switch(button) {
                 case 'left': {
@@ -150,7 +151,9 @@ export default function PokedexGridLayout({
                 case 'b': navigate('..'); break;
             }
         });
-    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent, direction, page, limit, totalPages, loop, navigate ]);
+
+        return cleanup;
+    }, [ registerHandler, currentCol, currentRow, rows, cols, setCurrent, direction, page, limit, totalPages, loop, navigate, onChoose ]);
 
     return (
         <Comp {...props} 

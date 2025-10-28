@@ -20,21 +20,22 @@ export default function PokedexCarouselLayout({ children, orientation = 'horizon
 
     useEffect(() => {
         if(!api) return;
-        registerHandler(button => {
+        const cleanup = registerHandler(button => {
             console.log(button, orientation);
             switch(button) {
                 case 'up':  if(orientation !== 'vertical') break;
                 case 'left': api.canScrollPrev() && api.scrollPrev(); setSelected(api.selectedScrollSnap()); break;
                 case 'down': if(orientation !== 'vertical') break;
                 case 'right': api.canScrollNext() && api.scrollNext(); setSelected(api.selectedScrollSnap()); break;
-                                
+
                 case 'a':  {
                     onChoose && onChoose(api.selectedScrollSnap());
                 } break;
                 case 'b': onB && onB(); break;
             }
         });
-    }, [ api ]);
+        return cleanup;
+    }, [ api, registerHandler, orientation, onChoose, onB ]);
 
     if(showControls) {
         useEffect(() => {

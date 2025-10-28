@@ -5,24 +5,48 @@ type PokedexButtonHandler = (direction: PokedexButton) => void;
 
 type PokedexButtonContextType = {
   onPokedexButton: PokedexButtonHandler;
-  registerHandler: (handler: PokedexButtonHandler) => void;
+  registerHandler: (handler: PokedexButtonHandler) => () => void;
+  pushHandler: (handler: PokedexButtonHandler) => () => void;
+  popHandler: () => void;
 };
 
 const PokedexButtonContext = createContext<PokedexButtonContextType | null>(null);
 
 export function PokedexButtonProvider({ children }: { children: ReactNode }) {
-  const handlerRef = useRef<PokedexButtonHandler>(() => {});
+  const handlerStackRef = useRef<PokedexButtonHandler[]>([]);
 
   const onPokedexButton = useCallback((direction: PokedexButton) => {
-    handlerRef.current(direction);
+    const stack = handlerStackRef.current;
+    const currentHandler = stack[stack.length - 1];
+    if (currentHandler) {
+      currentHandler(direction);
+    }
   }, []);
 
-  const registerHandler = useCallback((newHandler: PokedexButtonHandler) => {
-    handlerRef.current = newHandler;
+  const pushHandler = useCallback((handler: PokedexButtonHandler) => {
+    handlerStackRef.current.push(handler);
+    return () => {
+      const index = handlerStackRef.current.indexOf(handler);
+      if (index !== -1) {
+        handlerStackRef.current.splice(index, 1);
+      }
+    };
+  }, []);
+
+  const popHandler = useCallback(() => {
+    handlerStackRef.current.pop();
+  }, []);
+
+  // Backwards compatibility: registerHandler replaces the handler instead of stacking
+  const registerHandler = useCallback((handler: PokedexButtonHandler) => {
+    handlerStackRef.current = [handler];
+    return () => {
+      handlerStackRef.current = [];
+    };
   }, []);
 
   return (
-    <PokedexButtonContext.Provider value={{ onPokedexButton, registerHandler }}>
+    <PokedexButtonContext.Provider value={{ onPokedexButton, registerHandler, pushHandler, popHandler }}>
       {children}
     </PokedexButtonContext.Provider>
   );

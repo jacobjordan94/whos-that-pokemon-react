@@ -29,11 +29,11 @@ export default function PokedexListPage({  }) {
     
     useEffect(() => {
         if(!registerHandler) return;
-        registerHandler(button => {
+        const cleanup = registerHandler(button => {
             switch(button) {
                 case 'a': {}; return;
                 case 'b': { navigate('..') }; return;
-                
+
                 case 'up': {
                     const prevPkmnIndex = currentPokemon - 1;
                     if(prevPkmnIndex !== -1) {
@@ -47,7 +47,7 @@ export default function PokedexListPage({  }) {
                         setCurrentPokemon(pokeList.results.length - 1)
                     }
                 }; return;
-    
+
                 case 'down': {
                     const nextPkmnIndex = currentPokemon + 1;
                     if(pokeList.results.at(nextPkmnIndex)) {
@@ -60,7 +60,7 @@ export default function PokedexListPage({  }) {
                         setPage(1);
                     }
                 }; return;
-                
+
                 case 'left': {
                     const prevPage = page - 1;
                     if(prevPage > 0) {
@@ -71,7 +71,7 @@ export default function PokedexListPage({  }) {
                         setCurrentPokemon(pokeList.results.length - 1);
                     }
                 }; return;
-                
+
                 case 'right': {
                     const nextPage = page + 1;
                     if(nextPage <= totalPages) {
@@ -84,7 +84,8 @@ export default function PokedexListPage({  }) {
                 }; return;
             }
         });
-    }, [ registerHandler, currentPokemon, page, pokeList, totalPages, navigate ]);
+        return cleanup;
+    }, [ registerHandler, currentPokemon, page, pokeList, totalPages, navigate, limit ]);
 
     return (
         <PokedexPageBase name="list" className="flex items-stretch">

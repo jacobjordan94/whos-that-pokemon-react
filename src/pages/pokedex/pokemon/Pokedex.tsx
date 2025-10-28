@@ -33,7 +33,7 @@ export default function PokedexPage() {
     useEffect(() => {
         if (!navigation) return;
 
-        registerHandler((button) => {
+        const cleanup = registerHandler((button) => {
             switch(button) {
                 case 'left':  navigate(`../${navigation.prev.name}`, { relative: 'path' }); break;
                 case 'right': navigate(`../${navigation.next.name}`, { relative: 'path' }); break;
@@ -41,6 +41,7 @@ export default function PokedexPage() {
                 case 'b': navigate('..'); break;
             }
         });
+        return cleanup;
     }, [registerHandler, navigation, navigate]);
 
     if(!pokemon) return <Skeleton className="size-full" />

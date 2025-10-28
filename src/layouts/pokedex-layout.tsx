@@ -14,7 +14,8 @@ import { Separator } from "@/components/ui/separator";
 import { getIcon } from "@/components/pokedex-icons";
 import PokedexPageBase from "@/pages/pokedex/page-base";
 
-export type PokedexControl = { buttons: ('a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right')[], label: string };
+export type PokedexButton = 'a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right';
+export type PokedexControl = { buttons: PokedexButton[], label: string };
 export type PokedexControls = PokedexControl[];
 
 type PokedexLayoutProps = ComponentProps<'div'> & {

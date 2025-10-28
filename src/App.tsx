@@ -9,6 +9,7 @@ import PokedexListPage from './pages/pokedex/pokemon/list.js';
 import PokemonIndex from './pages/pokedex/pokemon/index.js';
 import PokedexGridPage from './pages/pokedex/pokemon/grid.js';
 import PokedexFilterPage from './pages/pokedex/pokemon/filter/index.js';
+import PokedexFilterColorPage from './pages/pokedex/pokemon/filter/color.js';
 
 function App() {
 
@@ -43,8 +44,16 @@ function App() {
                   <Route path="detail/:pokemonID" element={ <PokedexPage /> } />
                   <Route path="list" element={<PokedexListPage />} />
                   <Route path="grid" element={ <PokedexGridPage /> } />
+                  {/* Filter routes */}
                   <Route path="filter">
                     <Route index element={ <PokedexFilterPage /> } />
+                    <Route path='color'      element={ <PokedexFilterColorPage /> } />
+                    <Route path='advanced'   element={<></>} />
+                    <Route path='egg-group'  element={<></>} />
+                    <Route path='generation' element={<></>} />
+                    <Route path='habitat'    element={<></>} />
+                    <Route path='letter'     element={<></>} />
+                    <Route path='shape'      element={<></>} />
                   </Route>
                 </Route>
                 <Route path='test' element={ <PokedexTestPage /> } />

@@ -2,7 +2,8 @@ import { Children, useEffect, useMemo, useState, type ComponentProps } from "rea
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
-import { useNavigate } from "react-router";
+import { useNavigate, useOutletContext } from "react-router";
+import type { PokedexButton, PokedexOutletContext } from "@/layouts/pokedex-layout";
 
 type PokedexGridLayoutProps = ComponentProps<'div'> & {
     rows?: number | string,
@@ -12,12 +13,15 @@ type PokedexGridLayoutProps = ComponentProps<'div'> & {
     onChoose?: (val: number) => void;
     direction?: 'horizontal' | 'vertical';
     loop?: boolean;
+    showControls?: boolean;
 };
 export default function PokedexGridLayout({ 
     rows = 2, cols = 2, 
     setCurrent, onChoose, 
     asChild, className, children, 
-    direction = 'horizontal', loop = true,
+    direction = 'horizontal', 
+    loop = true,
+    showControls = true,
     ...props 
 }: PokedexGridLayoutProps) {
 
@@ -26,6 +30,7 @@ export default function PokedexGridLayout({
     const [ currentRow, setCurrentRow] = useState(0);    
     const [ currentCol, setCurrentCol ] = useState(0);
     const [ page, setPage ] = useState(1);
+    const { setFooterControls, setFooterDisplay } = useOutletContext<PokedexOutletContext>();
 
     const limit = useMemo(() => (+rows * +cols), [ rows, cols ]);
     const range = useMemo(() => ({
@@ -40,10 +45,18 @@ export default function PokedexGridLayout({
     const navigate = useNavigate();
 
     useEffect(() => {
-        if(!registerHandler) return;
+        if(!registerHandler && !setFooterControls && !setFooterDisplay) return;
+        let buttonDirections: PokedexButton[];
+        if(rows === 1) {
+            buttonDirections = ['left', 'right'];
+        } else if(cols === 1) {
+            buttonDirections = ['up', 'down'];
+        } else {
+            buttonDirections = ['up', 'down', 'left', 'right'];
+        }
+        setFooterControls([{ label: 'navigate', buttons: buttonDirections }, { label: 'select', buttons: ['a'] }, { label: 'back', buttons: ['b'] }]);
         registerHandler(button => {
             const pageOffset = (page - 1) * limit;
-
             switch(button) {
                 case 'left': {
                     const prevCol = currentCol - 1;

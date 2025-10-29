@@ -25,7 +25,7 @@ export default function PokeImage({
 }
 
 function Fallback() {
-    return <div className='size-fuil'>
+    return <div className='size-full'>
         <CircleQuestionMark className='size-[50qw] text-white' />
     </div>
 }

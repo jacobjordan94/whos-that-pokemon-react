@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { CircleQuestionMark } from 'lucide-react';
 
-type PokeImageProps = ComponentProps<'div'> & {
+type PokeImageProps = ComponentProps<typeof Image> & {
   sprites: PokemonSprites;
   variant?: SpriteVariant;
   gender?: 'default' | 'female';

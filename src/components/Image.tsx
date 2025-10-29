@@ -1,8 +1,9 @@
 import useImage from '@/hooks/Image';
 import type React from 'react';
 import { Spinner } from './ui/spinner';
+import type { ComponentProps } from 'react';
 
-type ImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
+type ImageProps = ComponentProps<'img'> & {
     fallback?: string;
     loader?: React.ReactNode;
 };

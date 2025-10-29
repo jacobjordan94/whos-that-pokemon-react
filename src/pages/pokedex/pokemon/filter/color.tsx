@@ -1,18 +1,25 @@
-import { Children, useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import PokedexPageBase from "../../page-base";
-import species from "@/hooks/use-species";
-import { data, useLocation, useOutletContext } from "react-router";
-import usePokemonColors from "@/hooks/use-pokemon-colors";
+import { useLocation, useOutletContext } from "react-router";
 import { cn } from "@/lib/utils";
-import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import type { PokedexOutletContext } from "@/layouts/pokedex-layout";
+import { Selector } from "@/components/pokedex/selector";
+import PokedexSelectorLayout from "../../layouts/selector";
+import PokedexGridLayout from "../../layouts/grid";
+import type { NamedAPIResource } from "@/types/Pokemon";
+import Colors from '@/hooks/use-pokemon-colors';
+import usePokemon from "@/hooks/Pokemon";
+import PokeImage from "@/components/poke-image";
+import { PKDXUI } from "@/components/pokedex-icons";
+import PokedexTypography from "@/components/pokedex/pokedex-typography";
 
 export default function PokedexFilterColorPage({}) {
     const location = useLocation();
-    const [ currentColor, setCurrentColor ] = useState<string>(location.state?.color || undefined);
-    const { data: pokemonByColor, pokemonLoading, pokemonError } = species.useSpecies(currentColor ? { color: currentColor } : undefined);
-    const [ current, setCurrent ] = useState(0);
+    const [ currentColor, setCurrentColor ] = useState(0);
+    const [ currentPokemon, setCurrentPokemon ] = useState(0);
+    const { data: pokemonByColor, loading: pokemonLoading, error: pokemonError } = Colors.usePokemonByColor(currentColor + 1);
     const { setFooterControls, setFooterDisplay } = useOutletContext<PokedexOutletContext>();
+    const { data: colors, loading: possibleColorsLoading, error: possibleColorsError } = Colors.usePokemonColors();
 
     useEffect(() => {
         if(!location || !location.state?.color) return;
@@ -30,9 +37,22 @@ export default function PokedexFilterColorPage({}) {
     }, [ setFooterDisplay, setFooterControls ]);
 
     return (
-        <PokedexPageBase name="pokedex-filter-color flex flex-col items-stretch">
-            <div className="flex-1"></div>
-            <ColorSelector current={current} setCurrent={setCurrent} />
+        <PokedexPageBase name="pokedex-filter-color">
+            <PokedexSelectorLayout
+                side="left" 
+                className="size-full overflow-hidden relative"
+                selectorComponent={<ColorSelector colors={colors?.results} current={currentColor} setCurrent={setCurrentColor} />}
+            >
+                <PokedexGridLayout data-loading={pokemonLoading} rows={3} cols={5} className="flex-1 max-h-full pt-[2.5cqh] opacity-0 data-[loading=false]:opacity-100 transition-opacity">
+                { pokemonByColor?.pokemon_species.map(pkmn => 
+                    <PokeGridItem key={pkmn.name} name={pkmn.name} />
+                )}
+                </PokedexGridLayout>
+                <PokedexTypography.XS className="text-center capitalize absolute top-0 pt-[0.5cqh] w-full pe-[3cqw]">{ colors?.results[currentColor].name }</PokedexTypography.XS>
+                <div data-loading={pokemonLoading} className="loading transition-opacity absolute top-0 left-0 right-0 bottom-0 data-[loading=false]:opacity-0 flex">
+                    <PKDXUI.Loading className="mx-auto my-auto size-[5cqh] animate-spin"/>
+                </div>
+            </PokedexSelectorLayout>
         </PokedexPageBase>
     );
 }
@@ -40,82 +60,48 @@ export default function PokedexFilterColorPage({}) {
 type ColorSelectorProps = ComponentProps<'div'> & {
     current: number;
     setCurrent: (value: number) => void;
+    colors?: NamedAPIResource[];
 };
-function ColorSelector({ current, setCurrent }: ColorSelectorProps) {
-    const { data, loading, error } = usePokemonColors();
-    if(loading || error) return null;
+function ColorSelector({ colors, current, setCurrent }: ColorSelectorProps) {
+    if(!colors) return;
     return (
-        <Selector 
+        <Selector
             current={current} 
             setCurrent={setCurrent} 
-            orientation="horizontal" 
-            className="h-[4cqh] py-[0.5cqh] justify-around"
+            orientation="vertical" 
+            className="justify-around w-[3cqw]"
         >
-            { data?.results.map((color, i) => 
+            { colors.map((color, i) => 
                 <span
                     data-selected={i === current}
                     key={color.name} 
                     className={cn(
-                        "aspect-square rounded-full h-full border-[1px] transition-[transform,translate,scale]",
-                        "data-[selected=true]:scale-120 data-[selected=true]:-translate-y-[1cqh]"
+                        "w-full h-[2.75cqw] transition-[transform,translate,scale] rounded-r-[0.75cqw] border-[1px]",
+                        "data-[selected=true]:scale-120 data-[selected=false]:-translate-x-[1cqh]"
                     )}
                     style={{ backgroundColor: color.name }}
                 >
                 </span>
             )}
         </Selector>
-        // <div className="flex h-[4cqh] py-[.5cqh] border-white border-t-1 justify-around">
-        // </div>
     );
 
 }
 
-type SelectorProps = ComponentProps<'div'> & {
-    current: number;
-    orientation: 'horizontal' | 'vertical';
-    setCurrent: (value: number) => void;
+const Loader = () => 
+    <div className="size-full p-[1cqw]">
+        <div className="size-full animate-pulse bg-white/20 rounded-[2.5cqw]" />
+    </div>
+type PokeGridItemProps = ComponentProps<'div'> & {
+    name: string;
 };
-function Selector({ current, children, orientation, setCurrent, className }: SelectorProps) {
-    const { registerHandler } = usePokedexButtons();
-    useEffect(() => {
-        if(!registerHandler) return;
-        const cleanup = registerHandler(button => {
-            switch(button) {
-                case 'up': {
-                    if(orientation !== 'vertical') return;
-                    const next = (current - 1);
-                    if(next !== -1) setCurrent(next);
-                }; break;
-                case 'down': {
-                    if(orientation !== 'vertical') return;
-                    const next = (current + 1);
-                    if(next !== Children.count(children)) setCurrent(next);
-                }; break;
-                case 'left': {
-                    if(orientation !== 'horizontal') return;
-                    const next = (current - 1);
-                    if(next !== -1) setCurrent(next);
-                }; break;
-                case 'right': {
-                    if(orientation !== 'horizontal') return;
-                    const next = (current + 1);
-                    if(next !== Children.count(children)) setCurrent(next);
-                }; break;
-            }
-        });
-        return cleanup;
-    }, [ registerHandler, current, orientation, children, setCurrent ]);
-
+function PokeGridItem({ name }: PokeGridItemProps) {
+    const { data: pokemon, loading, error } = usePokemon(name);
+    if(!pokemon) return null;
     return (
-        <div 
-            data-orientation={orientation} 
-            className={cn(
-                "flex",
-                "data-[orientation=vertical]:flex-col",
-                className
-            )}
-        >
-            { children }
+        <div className="size-full">
+            <PokeImage loader={<Loader />} sprites={pokemon.sprites} variant="official-artwork" className="size-full object-contain" />
         </div>
     );
 }
+

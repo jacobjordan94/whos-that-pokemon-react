@@ -1,9 +1,16 @@
-import { Children, useEffect, useMemo, useState, type ComponentProps } from "react";
+import { Children, useEffect, useMemo, useState, useImperativeHandle, forwardRef, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { usePokedexButtons } from "@/contexts/pokedex-buttons";
 import { useNavigate, useOutletContext } from "react-router";
 import type { PokedexButton, PokedexOutletContext } from "@/layouts/pokedex-layout";
+
+export type GridLayoutHandle = {
+    scrollToIndex: (index: number) => void;
+    scrollToPage: (page: number) => void;
+    getCurrentIndex: () => number;
+    reset: () => void;
+};
 
 type PokedexGridLayoutProps = ComponentProps<'div'> & {
     rows?: number | string,
@@ -15,15 +22,15 @@ type PokedexGridLayoutProps = ComponentProps<'div'> & {
     loop?: boolean;
     showControls?: boolean;
 };
-export default function PokedexGridLayout({ 
-    rows = 2, cols = 2, 
-    setCurrent, onChoose, 
-    asChild, className, children, 
-    direction = 'horizontal', 
+const PokedexGridLayout = forwardRef<GridLayoutHandle, PokedexGridLayoutProps>(({
+    rows = 2, cols = 2,
+    setCurrent, onChoose,
+    asChild, className, children,
+    direction = 'horizontal',
     loop = true,
     showControls = true,
-    ...props 
-}: PokedexGridLayoutProps) {
+    ...props
+}, ref) => {
 
     const Comp = asChild ? Slot : 'div';
     const { registerHandler } = usePokedexButtons();
@@ -43,6 +50,42 @@ export default function PokedexGridLayout({
     const totalPages = useMemo(() => Math.ceil(Children.toArray(children).length / limit), [ children, limit ]);
 
     const navigate = useNavigate();
+
+    // Expose imperative handle for programmatic navigation
+    useImperativeHandle(ref, () => ({
+        scrollToIndex: (index: number) => {
+            const totalItems = Children.toArray(children).length;
+            const clampedIndex = Math.max(0, Math.min(index, totalItems - 1));
+
+            const newPage = Math.floor(clampedIndex / limit) + 1;
+            const pageOffset = (newPage - 1) * limit;
+            const indexInPage = clampedIndex - pageOffset;
+            const newRow = Math.floor(indexInPage / +cols);
+            const newCol = indexInPage % +cols;
+
+            setPage(newPage);
+            setCurrentRow(newRow);
+            setCurrentCol(newCol);
+            setCurrent?.(clampedIndex);
+        },
+        scrollToPage: (targetPage: number) => {
+            const clampedPage = Math.max(1, Math.min(targetPage, totalPages));
+            setPage(clampedPage);
+            setCurrentRow(0);
+            setCurrentCol(0);
+            setCurrent?.((clampedPage - 1) * limit);
+        },
+        getCurrentIndex: () => {
+            const pageOffset = (page - 1) * limit;
+            return pageOffset + currentRow * +cols + currentCol;
+        },
+        reset: () => {
+            setPage(1);
+            setCurrentRow(0);
+            setCurrentCol(0);
+            setCurrent?.(0);
+        }
+    }), [page, currentRow, currentCol, limit, cols, totalPages, children, setCurrent]);
 
     useEffect(() => {
         if(!registerHandler && !setFooterControls && !setFooterDisplay) return;
@@ -169,4 +212,8 @@ export default function PokedexGridLayout({
         { asChild ? children : visibleChildren }
         </Comp>
     );
-}
+});
+
+PokedexGridLayout.displayName = 'PokedexGridLayout';
+
+export default PokedexGridLayout;

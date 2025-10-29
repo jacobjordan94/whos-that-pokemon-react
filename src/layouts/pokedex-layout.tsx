@@ -8,11 +8,13 @@ import useDate from "@/hooks/use-date";
 import { cn } from "@/lib/utils";
 import PokedexTypography from "@/components/pokedex/pokedex-typography";
 import { PokedexButtonProvider, usePokedexButtons } from "@/contexts/pokedex-buttons";
+import { ButtonPressProvider } from "@/contexts/button-press-context";
 import { ErrorBoundary } from "@/components/error-boundary";
 import type { Pokemon, PokemonListResponse } from "@/types/Pokemon";
 import { Separator } from "@/components/ui/separator";
 import { getIcon } from "@/components/pokedex-icons";
 import PokedexPageBase from "@/pages/pokedex/page-base";
+import useKeyboardControls from "@/hooks/use-keyboard-controls";
 
 export type PokedexButton = 'a' | 'b' | 'start' | 'select' | 'up' | 'down' | 'left' | 'right';
 export type PokedexControl = { buttons: PokedexButton[], label: string };
@@ -32,21 +34,30 @@ export default function PokedexLayout({ pokeList }: PokedexLayoutProps) {
 
     return (
         <PokedexButtonProvider>
-            <div className="w-[80vw] portrait:h-screen m-[0_auto] landscape:h-full flex items-center justify-center portrait:p-[1%] portrait:m-[unset] portrait:w-full">
-                <Pokedex className="w-full portrait:h-full drop-shadow-black/50 drop-shadow-2xl">
-                    <PokedexScreen className="text-shadow-xs text-shadow-black">
-                        <ErrorBoundary fallback={({ error, reset }) => <ErrorScreen error={error} handleReset={reset} />}>
-                            <PokedexHeader />
-                            <div className="flex-1 overflow-auto">
-                                <Outlet context={outletContext} />
-                            </div>
-                            <PokedexFooter display={ footerDisplay } controls={footerControls} />
-                        </ErrorBoundary>
-                    </PokedexScreen>
-                </Pokedex>
-            </div>
+            <ButtonPressProvider>
+                <KeyboardControlsWrapper>
+                    <div className="w-[80vw] portrait:h-screen m-[0_auto] landscape:h-full flex items-center justify-center portrait:p-[1%] portrait:m-[unset] portrait:w-full">
+                        <Pokedex className="w-full portrait:h-full drop-shadow-black/50 drop-shadow-2xl">
+                            <PokedexScreen className="text-shadow-xs text-shadow-black">
+                                <ErrorBoundary fallback={({ error, reset }) => <ErrorScreen error={error} handleReset={reset} />}>
+                                    <PokedexHeader />
+                                    <div className="flex-1 overflow-auto">
+                                        <Outlet context={outletContext} />
+                                    </div>
+                                    <PokedexFooter display={ footerDisplay } controls={footerControls} />
+                                </ErrorBoundary>
+                            </PokedexScreen>
+                        </Pokedex>
+                    </div>
+                </KeyboardControlsWrapper>
+            </ButtonPressProvider>
         </PokedexButtonProvider>
     );
+}
+
+function KeyboardControlsWrapper({ children }: { children: React.ReactNode }) {
+    useKeyboardControls();
+    return <>{children}</>;
 }
 
 export type PokedexOutletContext = {

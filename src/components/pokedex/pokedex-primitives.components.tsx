@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { TriangleIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
+import { useButtonPress } from "@/contexts/button-press-context";
 
 type ButtonBaseProps = ComponentProps<typeof Button> & {
     asChild?: boolean;
@@ -74,6 +75,8 @@ type DPadProps = ComponentProps<'div'> & {
     onPokedexButton: (val: 'up' | 'down' | 'left' | 'right') => void;
 };
 const DPad = ({ onPokedexButton, className, ...props }: DPadProps) => {
+    const { pressedButton } = useButtonPress();
+
     const DPadButton = ({ direction }: any) => {
         let rotation, rounded = 'rounded-md ', shadow = '';
         switch (direction) {
@@ -98,8 +101,21 @@ const DPad = ({ onPokedexButton, className, ...props }: DPadProps) => {
                 shadow = 'shadow-[2px_0_4px_0_rgba(0,0,0,0.3)]';
                 break;
         }
+
+        const isPressed = pressedButton === direction;
+
         return (
-            <Button variant="dpad" size="full" className={cn(rounded, shadow)} onClick={() => onPokedexButton(direction)}>
+            <Button
+                variant="dpad"
+                size="full"
+                data-pressed={isPressed}
+                className={cn(
+                    rounded,
+                    shadow,
+                    "data-[pressed=true]:drop-shadow-xs data-[pressed=true]:scale-[99%]"
+                )}
+                onClick={() => onPokedexButton(direction)}
+            >
                 <TriangleIcon style={{ transform: `rotate(${rotation})` }}
                               className="text-white/20"
                 />
@@ -119,13 +135,18 @@ const DPad = ({ onPokedexButton, className, ...props }: DPadProps) => {
 
 type PrimaryButtonsProps = ComponentProps<'div'> & { onPokedexButton: (val: 'a' | 'b') => void };
 const PrimaryButtons = ({ onPokedexButton, className, ...props }: PrimaryButtonsProps) => {
+    const { pressedButton } = useButtonPress();
     const textShadow = '0px 1px 0px rgba(255,255,255,.1), 0px -1px 0px rgba(0,0,0,.7)';
     return (
         <div {...props} className={cn("primary-buttons flex gap-[2cqw] items-end justify-end", className)}>
             <ButtonBase asChild>
-                <Button 
-                    variant="pokedexPrimary" 
-                    className="aspect-square rounded-full h-[50%] text-[7cqw]" 
+                <Button
+                    variant="pokedexPrimary"
+                    data-pressed={pressedButton === 'b'}
+                    className={cn(
+                        "aspect-square rounded-full h-[50%] text-[7cqw]",
+                        "data-[pressed=true]:drop-shadow-xs data-[pressed=true]:scale-[99%]"
+                    )}
                     style={{ textShadow }}
                     onClick={() => onPokedexButton('b')}
                 >
@@ -135,9 +156,13 @@ const PrimaryButtons = ({ onPokedexButton, className, ...props }: PrimaryButtons
                 </Button>
             </ButtonBase>
             <ButtonBase asChild>
-                <Button 
-                    variant="pokedexPrimary" 
-                    className="aspect-square rounded-full h-[50%] text-[7cqw] mb-[4cqh]" 
+                <Button
+                    variant="pokedexPrimary"
+                    data-pressed={pressedButton === 'a'}
+                    className={cn(
+                        "aspect-square rounded-full h-[50%] text-[7cqw] mb-[4cqh]",
+                        "data-[pressed=true]:drop-shadow-xs data-[pressed=true]:scale-[99%]"
+                    )}
                     style={{ textShadow }}
                     onClick={() => onPokedexButton('a')}
                 >
@@ -151,21 +176,41 @@ const PrimaryButtons = ({ onPokedexButton, className, ...props }: PrimaryButtons
 };
 
 type StartSelectButtonProps = ComponentProps<'div'> & { onPokedexButton: (val: 'start' | 'select') => void };
-const StartSelectButtons = ({ className, onPokedexButton, ...props }: StartSelectButtonProps) =>
-    <div {...props} className={cn("start-select-buttons space-x-[4cqw] flex text-[4cqw] *:items-center font-extrabold font-[Sans-Serif] items-end", className)}>
-        <div className="flex flex-col">
-            <ButtonBase asChild>
-                <Button variant="start/select" className="w-[16cqw] h-[2cqh]" onClick={() => onPokedexButton('select')} />
-            </ButtonBase>
-            <span className="tracking-[0.3cqw] text-black/30">Select</span>
+const StartSelectButtons = ({ className, onPokedexButton, ...props }: StartSelectButtonProps) => {
+    const { pressedButton } = useButtonPress();
+    return (
+        <div {...props} className={cn("start-select-buttons space-x-[4cqw] flex text-[4cqw] *:items-center font-extrabold font-[Sans-Serif] items-end", className)}>
+            <div className="flex flex-col">
+                <ButtonBase asChild>
+                    <Button
+                        variant="start/select"
+                        data-pressed={pressedButton === 'select'}
+                        className={cn(
+                            "w-[16cqw] h-[2cqh]",
+                            "data-[pressed=true]:drop-shadow-xs data-[pressed=true]:scale-[99%]"
+                        )}
+                        onClick={() => onPokedexButton('select')}
+                    />
+                </ButtonBase>
+                <span className="tracking-[0.3cqw] text-black/30">Select</span>
+            </div>
+            <div className="flex flex-col">
+                <ButtonBase asChild>
+                    <Button
+                        variant="start/select"
+                        data-pressed={pressedButton === 'start'}
+                        className={cn(
+                            "w-[16cqw] h-[2cqh]",
+                            "data-[pressed=true]:drop-shadow-xs data-[pressed=true]:scale-[99%]"
+                        )}
+                        onClick={() => onPokedexButton('start')}
+                    />
+                </ButtonBase>
+                <span className="tracking-[0.3cqw] text-black/30">Start</span>
+            </div>
         </div>
-        <div className="flex flex-col">
-            <ButtonBase asChild>
-                <Button variant="start/select" className="w-[16cqw] h-[2cqh]" onClick={() => onPokedexButton('start')} />
-            </ButtonBase>
-            <span className="tracking-[0.3cqw] text-black/30">Start</span>
-        </div>
-    </div>
+    );
+}
 
 
 const Panel = ({ children, Header, className }: any) =>
